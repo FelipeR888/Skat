@@ -35,6 +35,9 @@ class Hand:
     def __repr__(self):
         ordered = sorted(self.cards, key=lambda c: (c.suit_index(), c.rank_index()))
         return ', '.join(str(card) for card in ordered)
+    
+    def reizen(self) -> int:
+        pass
 
 class Deck:
     def __init__(self):

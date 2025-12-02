@@ -5,14 +5,11 @@ import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'test'))
 
-from test import deal_tests, deck_test_cases
+from test import test_deal, test_deck_examples
 
 if __name__ == "__main__":
-    deal_tests.test_deal_completeness()
-    deal_tests.test_hand()
+    test_deal.test_deal_completeness()
+    test_deal.test_hand()
 
-    deck_test_cases.test_complete_deck_cases()
-
-
-
+    test_deck_examples.test_complete_deck_cases()
 
