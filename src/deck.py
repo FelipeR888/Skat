@@ -1,6 +1,5 @@
 from typing import List
 
-
 class Card:
     SUITS = ['Clubs', 'Spades', 'Hearts', 'Diamonds']
     RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A']
@@ -35,9 +34,53 @@ class Hand:
     def __repr__(self):
         ordered = sorted(self.cards, key=lambda c: (c.suit_index(), c.rank_index()))
         return ', '.join(str(card) for card in ordered)
-    
+
     def reizen(self) -> int:
-        pass
+        """
+        Simple heuristic to estimate a maximum bid for this hand.
+
+        This is a highly simplified version of Skat bidding evaluation intended
+        for tests and early AI heuristics. It checks a few game types and
+        returns the highest calculated game value as the estimated maximum bid.
+
+        Rules used (simplified):
+        - Base values: Clubs=12, Spades=11, Hearts=10, Diamonds=9, Grand=24, Null=23
+        - For suit and grand games, multiplier = 1 + number_of_trumps // 3
+          where trumps = all Jacks + cards of the chosen suit (for suit games)
+          or all Jacks (for grand; we also count suit cards as non-trump).
+        - For null, we return a fixed base (no multiplier).
+
+        Returns:
+            int: estimated maximum bid value for this hand
+        """
+        base = {'Clubs': 12, 'Spades': 11, 'Hearts': 10, 'Diamonds': 9, 'Grand': 24, 'Null': 23}
+
+        # count jacks
+        jacks = [c for c in self.cards if c.rank == 'J']
+        num_jacks = len(jacks)
+
+        best = 0
+
+        # Evaluate suit games
+        for suit in ['Clubs', 'Spades', 'Hearts', 'Diamonds']:
+            trumps = [c for c in self.cards if c.rank == 'J' or c.suit == suit]
+            multiplier = 1 + (len(trumps) // 3)
+            value = base[suit] * multiplier
+            if value > best:
+                best = value
+
+        # Evaluate grand: only Jacks are trumps in grand
+        multiplier_grand = 1 + (num_jacks // 3)
+        value_grand = base['Grand'] * multiplier_grand
+        if value_grand > best:
+            best = value_grand
+
+        # Evaluate null (simplified fixed)
+        value_null = base['Null']
+        if value_null > best:
+            best = value_null
+
+        return best
 
 class Deck:
     def __init__(self):

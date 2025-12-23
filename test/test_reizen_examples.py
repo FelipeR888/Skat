@@ -47,3 +47,6 @@ def test_reizen_expected_values():
     assert hand3.reizen() == hand3_expected_value, f"Hand 3 expected {hand3_expected_value}, got {hand3.reizen()}"
     assert hand4.reizen() == hand4_expected_value, f"Hand 4 expected {hand4_expected_value}, got {hand4.reizen()}"
     assert hand5.reizen() == hand5_expected_value, f"Hand 5 expected {hand5_expected_value}, got {hand5.reizen()}"
+
+
+# Note: tests are executed via the test runner (run_tests.py / unittest).

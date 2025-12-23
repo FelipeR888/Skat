@@ -1,4 +1,3 @@
-
 from src.deck import Card, Hand, Deck
 
 valid_hand_1 = Hand([Card('Clubs', '7'), Card('Clubs', '8'), Card('Clubs', '9'), Card('Clubs', '10'),
