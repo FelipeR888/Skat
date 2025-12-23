@@ -4,6 +4,11 @@ class Card:
     SUITS = ['Clubs', 'Spades', 'Hearts', 'Diamonds']
     RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A']
 
+    SUITE_BASE_VALUE = {'Clubs': 12, 'Spades': 11, 'Hearts': 10, 'Diamonds': 9, 'Grand': 24, 'Null': 23}
+    RANK_POINT_VALUE = {'7': 0, '8': 0, '9': 0, '10': 10, 'J': 2, 'Q': 3, 'K': 4, 'A': 11}
+
+    JACK_ORDER = [('Clubs', 'J'), ('Spades', 'J'), ('Hearts', 'J'), ('Diamonds', 'J')]
+
     def __init__(self, suit, rank):
         if suit not in Card.SUITS:
             raise ValueError(f"Invalid suit: {suit}")
@@ -35,52 +40,113 @@ class Hand:
         ordered = sorted(self.cards, key=lambda c: (c.suit_index(), c.rank_index()))
         return ', '.join(str(card) for card in ordered)
 
-    def reizen(self) -> int:
-        """
-        Simple heuristic to estimate a maximum bid for this hand.
+    @staticmethod
+    def _determine_multiplier(jacks: List[Card]) -> int:
+        # mit / ohne n, spiel n + 1
+        mit = 0
+        ohne = 0
+        for jack in Card.JACK_ORDER:
+            if jack in jacks:
+                mit += 1
+            else: 
+                break
 
-        This is a highly simplified version of Skat bidding evaluation intended
-        for tests and early AI heuristics. It checks a few game types and
-        returns the highest calculated game value as the estimated maximum bid.
+        for jack in Card.JACK_ORDER:
+            if jack not in jacks:
+                ohne += 1
+            else: 
+                break
+        
+        return max(mit, ohne) + 1
+    
+    def _farbe_frei(self, suit: str) -> bool:
+        for card in self.cards:
+            if card.suit == suit and card.rank != 'J':
+                return False
+        return True
+    
+    def _get_nr_farben_frei(self) -> int:
+        count = 0
+        for suit in Card.SUITS:
+            if self._farbe_frei(suit):
+                count += 1
+        return count
+    
+    def _count_fehlkarten(self, suit: str = None) -> int:
+        # nicht-Trümpfe ohne zugehöriges Ass auf der Hand
+        count = 0
+        for card in self.cards:
+            if card.rank in ('J', 'A') or card.suit == suit:
+                continue
+            elif Card(card.suit, 'A') not in self.cards:
+                count += 1
+        return count
+    
+    def _evaluate_null_danger(self, suit) -> bool:
+        # Sieben Neun Bauer steht wie eine Mauer
+        suit_cards = [c.rank for c in self.cards if c.suit == suit]
+        if len(suit_cards) == 0:
+            return False
+        elif '7' not in suit_cards:
+            return True
+        elif '8' not in suit_cards and '9' not in suit_cards and len(suit_cards) > 1:
+            return True
+        elif '10' in suit_cards or 'J' in suit_cards or ('8' in suit_cards and '9' in suit_cards) or len(suit_cards) <= 2:
+            return False
+        return True
+    
+    def _evaluate_suit_game(self, suit, jacks, aces, nr_farben_frei) -> int:
+        suit_trumps = [c for c in self.cards if c.suit == suit and c.rank != 'J']
+        return 2 * len(jacks) + len(suit_trumps) + len(aces) + nr_farben_frei - (max(0, self._count_fehlkarten(suit) - 2))
 
-        Rules used (simplified):
-        - Base values: Clubs=12, Spades=11, Hearts=10, Diamonds=9, Grand=24, Null=23
-        - For suit and grand games, multiplier = 1 + number_of_trumps // 3
-          where trumps = all Jacks + cards of the chosen suit (for suit games)
-          or all Jacks (for grand; we also count suit cards as non-trump).
-        - For null, we return a fixed base (no multiplier).
+    def _evaluate_grand(self, jacks, aces, nr_farben_frei) -> int:
+        return 3 * len(jacks) + 2 * len(aces) + nr_farben_frei - 2 * (max(0, self._count_fehlkarten() - 2))
 
-        Returns:
-            int: estimated maximum bid value for this hand
-        """
-        base = {'Clubs': 12, 'Spades': 11, 'Hearts': 10, 'Diamonds': 9, 'Grand': 24, 'Null': 23}
+    def _evaluate_null(self) -> int:
+        dangerous_suits = 0
+        for suit in Card.SUITS:
+            if self._evaluate_null_danger(suit):
+                dangerous_suits += 1
+        return dangerous_suits
 
-        # count jacks
-        jacks = [c for c in self.cards if c.rank == 'J']
-        num_jacks = len(jacks)
+    def determine_reizwert(self, threshold: int = 5, threshold_grand: int = 8, threshold_null: int = 1) -> tuple[str, int]:
+        # Idee: Stärke für jedes Spiel quantifizieren
+        # Buben -> gut, Asse -> gut, Farben frei -> gut, Fehlkarten -> schlecht, aber man kann 2 drücken
+        # Stärke muss mindestens einen gewissen Wert erreichen
+        jacks = [(c.suit, c.rank) for c in self.cards if c.rank == 'J']
+        multiplier = Hand._determine_multiplier(jacks)
 
-        best = 0
+        aces = [(c.suit, c.rank) for c in self.cards if c.rank == 'A']
+        nr_farben_frei = self._get_nr_farben_frei()
+        
+        max_reizwert = 0
+        game = 'Pass'
 
-        # Evaluate suit games
         for suit in ['Clubs', 'Spades', 'Hearts', 'Diamonds']:
-            trumps = [c for c in self.cards if c.rank == 'J' or c.suit == suit]
-            multiplier = 1 + (len(trumps) // 3)
-            value = base[suit] * multiplier
-            if value > best:
-                best = value
+            if self._evaluate_suit_game(suit, jacks, aces, nr_farben_frei) < threshold:
+                continue
+            else:
+                game_type = suit
+                game_value = Card.SUITE_BASE_VALUE[suit] * multiplier
+                if game_value > max_reizwert:
+                    game = game_type
+                    max_reizwert = game_value
 
-        # Evaluate grand: only Jacks are trumps in grand
-        multiplier_grand = 1 + (num_jacks // 3)
-        value_grand = base['Grand'] * multiplier_grand
-        if value_grand > best:
-            best = value_grand
+        if self._evaluate_grand(jacks, aces, nr_farben_frei) >= threshold_grand:
+            game_value = Card.SUITE_BASE_VALUE['Grand'] * multiplier
+            if game_value > max_reizwert:
+                game = 'Grand'
+                max_reizwert = game_value
 
-        # Evaluate null (simplified fixed)
-        value_null = base['Null']
-        if value_null > best:
-            best = value_null
 
-        return best
+        if self._evaluate_null() <= threshold_null:
+            game_value = Card.SUITE_BASE_VALUE['Null']
+            if game_value > max_reizwert:
+                game = 'Null'
+                max_reizwert = game_value
+
+        return game, max_reizwert
+
 
 class Deck:
     def __init__(self):
@@ -103,6 +169,6 @@ class Deck:
                 all_cards.extend(hand.cards)
             all_cards.extend(skat)
             assert len(all_cards) == 32, f"Expected 32 cards, got {len(all_cards)}"
-            card_set = set((card.suit, card.rank) for card in all_cards)
+            card_set = {(card.suit, card.rank) for card in all_cards}
             assert len(card_set) == 32, f"Expected 32 unique cards, got {len(card_set)}"
             print("Test passed: All 32 cards are present and unique.")
