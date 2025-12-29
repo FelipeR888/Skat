@@ -1,5 +1,6 @@
 import unittest
-from src.deck import Card, Hand
+from src.Hand import Hand
+from src.deck import Card
 
 
 class TestReizenExamples(unittest.TestCase):
