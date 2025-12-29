@@ -1,4 +1,4 @@
-from src.deck import Card
+from .deck import Card
 from typing import List
 
 
@@ -122,3 +122,7 @@ class Hand:
                 max_reizwert = game_value
 
         return game, max_reizwert
+    
+    def druecken(self, game, skat: List[Card]) -> List[Card]:
+        # TODO 
+        return self

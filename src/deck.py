@@ -1,5 +1,5 @@
 from typing import List
-from src.hand import Hand
+from .hand import Hand
 
 class Card:
     SUITS = ['Clubs', 'Spades', 'Hearts', 'Diamonds']
