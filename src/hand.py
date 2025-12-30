@@ -1,3 +1,6 @@
+import logging
+
+from src.game import GameType
 from .deck import Card
 from typing import List
 
@@ -73,9 +76,11 @@ class Hand:
 
     def _evaluate_suit_game(self, suit, jacks, aces, nr_farben_frei) -> int:
         suit_trumps = [c for c in self.cards if c.suit == suit and c.rank != 'J']
+        # Jacks --> very good, suit trumps --> good, aces --> good, farben frei --> good, fehlkarten --> bad, aber man kann 2 drücken
         return 2 * len(jacks) + len(suit_trumps) + len(aces) + nr_farben_frei - (max(0, self._count_fehlkarten(suit) - 2))
 
     def _evaluate_grand(self, jacks, aces, nr_farben_frei) -> int:
+        # Jacks --> very good, aces --> good, farben frei --> good, fehlkarten --> very bad, aber man kann 2 drücken
         return 3 * len(jacks) + 2 * len(aces) + nr_farben_frei - 2 * (max(0, self._count_fehlkarten() - 2))
 
     def _evaluate_null(self) -> int:
@@ -85,7 +90,7 @@ class Hand:
                 dangerous_suits += 1
         return dangerous_suits
 
-    def determine_reizwert(self, threshold: int = 5, threshold_grand: int = 8, threshold_null: int = 1) -> tuple[str, int]:
+    def determine_reizwert(self, threshold: int = 5, threshold_grand: int = 8, threshold_null: int = 1) -> tuple[GameType, int]:
         # Idee: Stärke für jedes Spiel quantifizieren
         # Buben -> gut, Asse -> gut, Farben frei -> gut, Fehlkarten -> schlecht, aber man kann 2 drücken
         # Stärke muss mindestens einen gewissen Wert erreichen
@@ -96,33 +101,90 @@ class Hand:
         nr_farben_frei = self._get_nr_farben_frei()
 
         max_reizwert = 0
-        game = 'Pass'
+        game = GameType.PASS
 
-        for suit in ['Clubs', 'Spades', 'Hearts', 'Diamonds']:
+        for suit in Card.SUITS:
             if self._evaluate_suit_game(suit, jacks, aces, nr_farben_frei) < threshold:
                 continue
             else:
-                game_type = suit
-                game_value = Card.SUITE_BASE_VALUE[suit] * multiplier
+                game_type = GameType(suit)
+                game_value = Card.SUITE_BASE_VALUE[game_type] * multiplier
                 if game_value > max_reizwert:
                     game = game_type
                     max_reizwert = game_value
 
         if self._evaluate_grand(jacks, aces, nr_farben_frei) >= threshold_grand:
-            game_value = Card.SUITE_BASE_VALUE['Grand'] * multiplier
+            game_value = Card.SUITE_BASE_VALUE[GameType.GRAND] * multiplier
             if game_value > max_reizwert:
-                game = 'Grand'
+                game = GameType.GRAND
                 max_reizwert = game_value
 
 
         if self._evaluate_null() <= threshold_null:
-            game_value = Card.SUITE_BASE_VALUE['Null']
+            game_value = Card.SUITE_BASE_VALUE[GameType.NULL]
             if game_value > max_reizwert:
-                game = 'Null'
+                game = GameType.NULL
                 max_reizwert = game_value
 
+        logging.debug(f"Best bet for hand {self.show} is game: {game} with Reizwert: {max_reizwert}")
         return game, max_reizwert
     
-    def druecken(self, game, skat: List[Card]) -> List[Card]:
-        # TODO 
-        return self
+    def _druecken(self, game) -> List[Card]:
+        dropped = []
+        if game == GameType.NULL:
+            for _ in range(2):
+                for suit in Card.SUITS:
+                    if self._evaluate_null_danger(suit):
+                        suit_cards = [c for c in self.cards if c.suit == suit]
+                        worst = max(suit_cards, key=lambda c: c.rank_index())
+                        self.cards.remove(worst)
+                        dropped.append(worst)
+        else: 
+            for _ in range(2):
+                worst = self.determine_worst_card(game)
+                self.cards.remove(worst)
+                dropped.append(worst)
+            
+        logging.debug(f"Karten gedrückt: {dropped}")
+        return dropped
+    
+    def take_skat_and_determine_game(self, skat: List[Card], bid: int) -> GameType:
+        self.cards.extend(skat)
+        game, value = self.determine_reizwert()
+        
+        if value < bid:
+            logging.info(f"Cannot meet the bid of {bid} with any game after taking the Skat.")
+            return GameType.SURRENDER
+            #TODO: Eigentlich sollte das wohl nur ein Debug statement sein und Spieler MUSS dann Schneider / Schwarz spielen bzw. sogar ansagen
+        self._druecken(game)
+
+        return game
+    
+    def determine_worst_card(self, game: GameType) -> Card:
+        # Choose the card with the lowest usefulness score
+        return min(self.cards, key=lambda card: self._quantify_usefulness_of_card(card, game, want_points = False))
+
+
+    def _quantify_usefulness_of_card(self, card: Card, game: GameType, want_points: bool = True) -> int:
+        if game == GameType.NULL:
+            raise NotImplementedError("Card usefulness quantification for Null game is not implemented.")
+
+        score = 100
+        if card.is_trump(game):
+            score += 20
+        
+        if card.rank == 'J':
+            score += 10 #jacks better than normal trumps
+
+        if card.rank == 'A' and not card.is_trump(game):
+            score += 20 #trump aces are valued as trumps / the point logic, we dont want them to suddenly be thrown randomly
+
+        if card.rank != 'A' and card.suit not in {c.suit for c in self.cards if c.rank == 'A'}:
+            score -= 10 #no ace in that suit, bad card
+
+        if want_points:
+            score += Card.RANK_POINT_VALUE.get(card.rank)
+        else:
+            score -= Card.RANK_POINT_VALUE.get(card.rank)
+
+        return score

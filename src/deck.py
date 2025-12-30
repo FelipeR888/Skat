@@ -1,11 +1,13 @@
 from typing import List
+
+from .game import GameType
 from .hand import Hand
 
 class Card:
     SUITS = ['Clubs', 'Spades', 'Hearts', 'Diamonds']
     RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A']
 
-    SUITE_BASE_VALUE = {'Clubs': 12, 'Spades': 11, 'Hearts': 10, 'Diamonds': 9, 'Grand': 24, 'Null': 23}
+    SUITE_BASE_VALUE = {GameType.CLUBS: 12, GameType.SPADES: 11, GameType.HEARTS: 10, GameType.DIAMONDS: 9, GameType.GRAND: 24, GameType.NULL: 23}
     RANK_POINT_VALUE = {'7': 0, '8': 0, '9': 0, '10': 10, 'J': 2, 'Q': 3, 'K': 4, 'A': 11}
 
     JACK_ORDER = [('Clubs', 'J'), ('Spades', 'J'), ('Hearts', 'J'), ('Diamonds', 'J')]
@@ -26,6 +28,13 @@ class Card:
 
     def rank_index(self):
         return Card.RANKS.index(self.rank)
+    
+    def is_trump(self, game: GameType) -> bool:
+        if game != GameType.NULL:
+            return self.rank == 'J' or self.suit == game.value
+        else: 
+            return False
+
 
 class Deck:
     def __init__(self):

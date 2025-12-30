@@ -23,6 +23,7 @@ class Overseer:
         print(f"Player {(self.dealer + 1) % 3 + 2} will start Reizen.")
 
         game = Game(dealer=self.dealer)
+        
 
         self.current_round += 1
         self.dealer = self.rotate_dealer()
