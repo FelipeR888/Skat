@@ -1,9 +1,8 @@
 import logging
-
-from src.game import GameType
-from .deck import Card
 from typing import List
 
+from .enums import GameType
+from .card import Card
 
 class Hand:
     def __init__(self, cards):
@@ -77,12 +76,15 @@ class Hand:
     def _evaluate_suit_game(self, suit, jacks, aces, nr_farben_frei) -> int:
         suit_trumps = [c for c in self.cards if c.suit == suit and c.rank != 'J']
         # Jacks --> very good, suit trumps --> good, aces --> good, farben frei --> good, fehlkarten --> bad, aber man kann 2 drücken
-        return 2 * len(jacks) + len(suit_trumps) + len(aces) + nr_farben_frei - (max(0, self._count_fehlkarten(suit) - 2))
-
+        value = 2 * len(jacks) + len(suit_trumps) + len(aces) + nr_farben_frei - (max(0, self._count_fehlkarten(suit) - 2))
+        logging.debug(f"Determined strength of Hand for suit game {suit}: {value}")
+        return value
+    
     def _evaluate_grand(self, jacks, aces, nr_farben_frei) -> int:
         # Jacks --> very good, aces --> good, farben frei --> good, fehlkarten --> very bad, aber man kann 2 drücken
-        return 3 * len(jacks) + 2 * len(aces) + nr_farben_frei - 2 * (max(0, self._count_fehlkarten() - 2))
-
+        value = 3 * len(jacks) + 2 * len(aces) + nr_farben_frei - 2 * (max(0, self._count_fehlkarten() - 2))
+        logging.debug(f"Determined strength of Hand for Grand game: {value}")
+        return value
     def _evaluate_null(self) -> int:
         dangerous_suits = 0
         for suit in Card.SUITS:
@@ -90,7 +92,7 @@ class Hand:
                 dangerous_suits += 1
         return dangerous_suits
 
-    def determine_reizwert(self, threshold: int = 5, threshold_grand: int = 8, threshold_null: int = 1) -> tuple[GameType, int]:
+    def determine_reizwert(self, threshold: int = 10, threshold_grand: int = 12, threshold_null: int = 1) -> tuple[GameType, int]:
         # Idee: Stärke für jedes Spiel quantifizieren
         # Buben -> gut, Asse -> gut, Farben frei -> gut, Fehlkarten -> schlecht, aber man kann 2 drücken
         # Stärke muss mindestens einen gewissen Wert erreichen
@@ -148,7 +150,7 @@ class Hand:
         logging.debug(f"Karten gedrückt: {dropped}")
         return dropped
     
-    def take_skat_and_determine_game(self, skat: List[Card], bid: int) -> GameType:
+    def take_skat_and_determine_game(self, skat: List[Card], bid: int):
         self.cards.extend(skat)
         game, value = self.determine_reizwert()
         
@@ -156,10 +158,10 @@ class Hand:
             logging.info(f"Cannot meet the bid of {bid} with any game after taking the Skat.")
             return GameType.SURRENDER
             #TODO: Eigentlich sollte das wohl nur ein Debug statement sein und Spieler MUSS dann Schneider / Schwarz spielen bzw. sogar ansagen
-        self._druecken(game)
+        gedrueckte_karten = self._druecken(game)
 
-        return game
-    
+        return game, gedrueckte_karten
+
     def determine_worst_card(self, game: GameType) -> Card:
         # Choose the card with the lowest usefulness score
         return min(self.cards, key=lambda card: self._quantify_usefulness_of_card(card, game, want_points = False))
@@ -180,7 +182,7 @@ class Hand:
             score += 20 #trump aces are valued as trumps / the point logic, we dont want them to suddenly be thrown randomly
 
         if card.rank != 'A' and card.suit not in {c.suit for c in self.cards if c.rank == 'A'}:
-            score -= 10 #no ace in that suit, bad card
+            score -= 20 #no ace in that suit, bad card
 
         if want_points:
             score += Card.RANK_POINT_VALUE.get(card.rank)

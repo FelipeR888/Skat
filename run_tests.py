@@ -2,10 +2,13 @@ import sys
 import os
 import unittest
 
-# Ensure src and test are in the path
+import logging
+logging.basicConfig(level=logging.DEBUG, format="%(levelname)s:%(name)s:%(message)s")
+
+# Ensure project root is in the path so `import src...` works
 ROOT = os.path.dirname(__file__)
-sys.path.insert(0, os.path.join(ROOT, 'src'))
-sys.path.insert(0, os.path.join(ROOT, 'test'))
+# Add project root (not the src folder) so package `src` can be imported
+sys.path.insert(0, ROOT)
 
 def run():
     # Discover and run unittest tests in the test directory

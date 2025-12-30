@@ -1,28 +1,16 @@
-from enum import Enum
+
+from .hand import Hand
 from .deck import Deck
 import logging
 from .state import GameState
 
-class GameType(Enum):
-    GRAND = 'Grand'
-    NULL = 'Null'
-    CLUBS = 'Clubs'
-    SPADES = 'Spades'
-    HEARTS = 'Hearts'
-    DIAMONDS = 'Diamonds'
-    PASS = 'Pass'
-    SURRENDER = 'Surrender'
-
 class Game:
     def __init__(self, dealer: int = 0):
         self.deck = Deck()
-        self.dealer = dealer
 
         self.deck.shuffle()
-        self.hands, self.skat = self.deck.deal()
-        # track game state from each player's perspective
-        self.state = GameState(num_players=len(self.hands))
-        self.state.register_deal(self.hands, self.skat)
+        self.state = GameState(dealer_index=dealer)
+        self.state.register_deal(self.deck.deal())
 
     def reizen(self, dealer: int) -> tuple[int, int]:
         """Perform the Reizen (bidding) phase.
@@ -90,20 +78,17 @@ class Game:
 
 
     def play(self):
-        player_index, winning_bid = self.reizen(self.dealer)
-        if player_index == -1:
-            logging.info("No game will be played this round.")
-            return
+        self.state.register_winning_bid(self.reizen(self.state.dealer))
 
-        declarer_hand = self.hands[player_index]
-        logging.info(f"Player {player_index + 1} will add the Skat into their Hand choose what game is played.")
-        declarer_hand.take_skat_and_determine_game(self.skat, winning_bid)
+        declarer_hand = self.get_player_hand(self.state.spieler.player_index)
+        logging.info(f"Player {self.state.spieler.player_index + 1} will add the Skat into their Hand choose what game is played.")
+        game, gedrueckte_karten = declarer_hand.take_skat_and_determine_game(self.state.original_skat, self.state.winning_bid)
+        self.state.register_game_announcement(game, gedrueckte_karten, declarer_hand)
 
     
-
-    def play_round(self):
+    def play_round(self, kommt_raus):
         pass
 
 
-    def get_player_hand(self, player_index: int):
-        return self.hands[player_index]
+    def get_player_hand(self, player_index: int) -> Hand:
+        return self.state.get_player_view(player_index).current_hand

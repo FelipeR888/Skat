@@ -1,7 +1,7 @@
 import unittest
 
-from src.Hand import Hand
-from src.deck import Card
+from src.hand import Hand
+from src.card import Card
 
 
 class TestHandFunctions(unittest.TestCase):

@@ -2,6 +2,7 @@ import random
 from .game import Game
 
 class Overseer:
+    #TODO obsolete with state class
     def __init__(self, seed: int | None = None):
         self.player_1_score = 0
         self.player_2_score = 0
