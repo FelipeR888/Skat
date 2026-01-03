@@ -23,14 +23,14 @@ class Hand:
         # mit / ohne n, spiel n + 1
         mit = 0
         ohne = 0
-        for jack in Card.JACK_ORDER:
-            if jack in jacks:
+        for suit in Card.SUITS:
+            if Card(suit, 'J') in jacks:
                 mit += 1
             else:
                 break
 
-        for jack in Card.JACK_ORDER:
-            if jack not in jacks:
+        for suit in Card.SUITS:
+            if Card(suit, 'J') not in jacks:
                 ohne += 1
             else:
                 break
@@ -166,7 +166,6 @@ class Hand:
         # Choose the card with the lowest usefulness score
         return min(self.cards, key=lambda card: self._quantify_usefulness_of_card(card, game, want_points = False))
 
-
     def _quantify_usefulness_of_card(self, card: Card, game: GameType, want_points: bool = True) -> int:
         if game == GameType.NULL:
             raise NotImplementedError("Card usefulness quantification for Null game is not implemented.")
@@ -176,10 +175,10 @@ class Hand:
             score += 20
         
         if card.rank == 'J':
-            score += 10 #jacks better than normal trumps
+            score += 8 #jacks better than normal trumps but i want this to be overruled by point value of 10s / aces
 
         if card.rank == 'A' and not card.is_trump(game):
-            score += 20 #trump aces are valued as trumps / the point logic, we dont want them to suddenly be thrown randomly
+            score += 20 #trump aces are valued as trumps not as aces
 
         if card.rank != 'A' and card.suit not in {c.suit for c in self.cards if c.rank == 'A'}:
             score -= 20 #no ace in that suit, bad card

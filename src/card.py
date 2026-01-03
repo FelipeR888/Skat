@@ -3,12 +3,10 @@ from src.enums import GameType
 
 class Card:
     SUITS = ['Clubs', 'Spades', 'Hearts', 'Diamonds']
-    RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+    RANKS = ['7', '8', '9',  'J', 'Q', 'K', '10', 'A']
 
     SUITE_BASE_VALUE = {GameType.CLUBS: 12, GameType.SPADES: 11, GameType.HEARTS: 10, GameType.DIAMONDS: 9, GameType.GRAND: 24, GameType.NULL: 23}
     RANK_POINT_VALUE = {'7': 0, '8': 0, '9': 0, '10': 10, 'J': 2, 'Q': 3, 'K': 4, 'A': 11}
-
-    JACK_ORDER = [('Clubs', 'J'), ('Spades', 'J'), ('Hearts', 'J'), ('Diamonds', 'J')]
 
     def __init__(self, suit, rank):
         if suit not in Card.SUITS:

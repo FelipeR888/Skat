@@ -86,9 +86,21 @@ class Game:
         self.state.register_game_announcement(game, gedrueckte_karten, declarer_hand)
 
     
-    def play_round(self, kommt_raus):
-        pass
+    def play_round(self):
+        view_first_player = self.state.kommt_raus
+        view_second_player = self.state.get_next_player(view_first_player)
+        view_third_player = self.state.get_next_player(view_second_player)
+        
+        first_card = view_first_player.get_playable_card_anspielen()
+        self.state.observe_play(first_card)
 
+        second_card = view_second_player.get_playable_card_zugeben(first_card, is_last = False)
+        self.state.observe_play(second_card)
+
+        third_card = view_third_player.get_playable_card_zugeben(first_card, is_last = True)
+        self.state.observe_play(third_card)
+
+        self.state.evaluate_trick(first_card, second_card, third_card)
 
     def get_player_hand(self, player_index: int) -> Hand:
         return self.state.get_player_view(player_index).current_hand
