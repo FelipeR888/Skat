@@ -5,26 +5,6 @@ from src.card import Card
 
 
 class TestHandFunctions(unittest.TestCase):
-    def test_determine_multiplier_empty_and_various(self):
-        # no jacks present -> ohne = 4 -> max = 4 -> result = 5
-        self.assertEqual(Hand._determine_multiplier([]), 5)
-
-        # only Clubs J -> mit = 1 -> result = 2
-        self.assertEqual(Hand._determine_multiplier([('Clubs', 'J')]), 2)
-
-        # only Spades J -> mit = 0, ohne = 1 -> result = 2
-        self.assertEqual(Hand._determine_multiplier([('Spades', 'J')]), 2)
-
-        # Clubs + Spades -> mit = 2 -> result = 3
-        self.assertEqual(Hand._determine_multiplier([('Clubs', 'J'), ('Spades', 'J')]), 3)
-
-        # all four jacks -> mit = 4 -> result = 5
-        self.assertEqual(
-            Hand._determine_multiplier([
-                ('Clubs', 'J'), ('Spades', 'J'), ('Hearts', 'J'), ('Diamonds', 'J')
-            ]),
-            5,
-        )
 
     def test_farbe_frei_and_get_nr_farben_frei(self):
         # Hand with Clubs Ace (non-J) and Hearts Jack (J only)

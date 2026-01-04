@@ -19,3 +19,21 @@ def get_trump_suit_from_game(game: GameType) -> str:
     if game in (GameType.CLUBS, GameType.SPADES, GameType.HEARTS, GameType.DIAMONDS):
         return game.value
     return ""
+
+def determine_multiplier(jacks: List[Card]) -> int:
+        # mit / ohne n, spiel n + 1
+        mit = 0
+        ohne = 0
+        for suit in Card.SUITS:
+            if Card(suit, 'J') in jacks:
+                mit += 1
+            else:
+                break
+
+        for suit in Card.SUITS:
+            if Card(suit, 'J') not in jacks:
+                ohne += 1
+            else:
+                break
+
+        return max(mit, ohne) + 1

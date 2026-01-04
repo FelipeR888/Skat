@@ -17,8 +17,9 @@ class Deck:
         hands = [Hand(self.cards[i*cards_per_player:(i+1)*cards_per_player]) for i in range(num_players)]
         skat = self.cards[-skat_size:]
         return hands, skat
-    
-    def test_complete_deck(self, hands: List[Hand], skat: List[Card]):
+
+    @staticmethod
+    def test_complete_deck(hands: List[Hand], skat: List[Card]):
             all_cards = []
             for hand in hands:
                 all_cards.extend(hand.cards)

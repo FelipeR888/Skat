@@ -1,6 +1,6 @@
 import unittest
 from src.card import Card
-from src.utilities import get_valid_suit_cards
+from src.utilities import get_valid_suit_cards, determine_multiplier
 
 
 class TestUtilities(unittest.TestCase):
@@ -34,6 +34,28 @@ class TestUtilities(unittest.TestCase):
         clubs_j_count = sum(1 for c in result if c == Card('Clubs', 'J'))
         self.assertGreaterEqual(clubs_j_count, 1)
         self.assertEqual(len(result), 4)
+
+    def test_determine_multiplier_empty_and_various(self):
+        # no jacks present -> ohne = 4 -> max = 4 -> result = 5
+        self.assertEqual(determine_multiplier([]), 5)
+
+        # only Clubs J -> mit = 1 -> result = 2
+        self.assertEqual(determine_multiplier([Card('Clubs', 'J')]), 2)
+
+        # only Spades J -> mit = 0, ohne = 1 -> result = 2
+        self.assertEqual(determine_multiplier([Card('Spades', 'J')]), 2)
+
+        # Clubs + Spades -> mit = 2 -> result = 3
+        self.assertEqual(determine_multiplier([Card('Clubs', 'J'), Card('Spades', 'J')]), 3)
+
+        # all four jacks -> mit = 4 -> result = 5
+        self.assertEqual(
+            determine_multiplier([
+                Card('Clubs', 'J'), Card('Spades', 'J'), Card('Hearts', 'J'), Card('Diamonds', 'J')
+            ]),
+            5,
+        )
+
 
 
 if __name__ == '__main__':

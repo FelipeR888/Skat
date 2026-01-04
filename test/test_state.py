@@ -5,7 +5,6 @@ from src.deck import Deck
 from src.hand import Hand
 from src.enums import GameType
 
-
 class TestGameState(unittest.TestCase):
     def test_register_deal_and_views(self):
         deck = Deck()
@@ -33,7 +32,6 @@ class TestGameState(unittest.TestCase):
 
         # simulate a play: first card from player 0
         card = hands[0].cards[0]
-        key = (card.suit, card.rank)
         gs.observe_play(card)
 
         # global_in_play no longer contains that card
@@ -73,6 +71,18 @@ class TestGameState(unittest.TestCase):
         gs.game = GameType.HEARTS
 
         first = Card('Clubs', '10')
+        second = Card('Clubs', 'K')
+        third = Card('Diamonds', '7')
+
+        winner = gs._determine_winning_card([first, second, third])
+        self.assertEqual(winner, first)
+
+    def test_determine_winning_card_non_trump_same_suit2(self):
+        gs = GameState(dealer_index=0, num_players=3)
+        # set a game where Hearts are trump so Clubs are non-trump
+        gs.game = GameType.HEARTS
+
+        first = Card('Clubs', '9')
         second = Card('Clubs', 'K')
         third = Card('Diamonds', '7')
 
@@ -118,7 +128,7 @@ class TestGameState(unittest.TestCase):
     def test_determine_winning_card_null_jacks(self):
         gs = GameState(dealer_index=0, num_players=3)
         # Null Game so Jacks are not trumps
-        gs.game = GameType.HEARTS
+        gs.game = GameType.NULL
 
         first = Card('Clubs', '10')
         second = Card('Spades', 'J')
@@ -130,7 +140,7 @@ class TestGameState(unittest.TestCase):
     def test_determine_winning_card_null_10(self):
         gs = GameState(dealer_index=0, num_players=3)
         # Null Game so 10s are lower than Queens / Kings
-        gs.game = GameType.HEARTS
+        gs.game = GameType.NULL
 
         first = Card('Clubs', '10')
         second = Card('Clubs', 'K')

@@ -5,13 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8f0ff373-f7df-41ed-98a9-5ff4846231ab" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/card.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/card.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/hand.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hand.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/state.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/utilities.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/test_hand_functions.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_hand_functions.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test/test_state.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_state.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/test_utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_utilities.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,6 +32,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python tests.Python tests for test.test_utilities.TestUtilities.test_determine_multiplier_empty_and_various.executor": "Run",
     "Python.run_tests.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
@@ -49,7 +50,7 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Python.run_tests">
     <configuration name="run_tests" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="Skat" />
       <option name="ENV_FILES" value="" />
@@ -73,9 +74,25 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="Python tests for test.test_utilities.TestUtilities.test_determine_multiplier_empty_and_various" type="tests" factoryName="Autodetect" temporary="true" nameIsGenerated="true">
+      <module name="Skat" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="_new_additionalArguments" value="&quot;&quot;" />
+      <option name="_new_target" value="&quot;test.test_utilities.TestUtilities.test_determine_multiplier_empty_and_various&quot;" />
+      <option name="_new_targetType" value="&quot;PYTHON&quot;" />
+      <method v="2" />
+    </configuration>
     <recent_temporary>
       <list>
         <item itemvalue="Python.run_tests" />
+        <item itemvalue="Python tests.Python tests for test.test_utilities.TestUtilities.test_determine_multiplier_empty_and_various" />
       </list>
     </recent_temporary>
   </component>

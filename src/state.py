@@ -171,13 +171,16 @@ class GameState:
         self.kommt_raus = self.get_player_view(winner_index)
 
     def _determine_winning_card(self, trick_cards: List[Card]) -> Card:
-        #TODO doesnt work
         winning_card = trick_cards[0]
         for card in trick_cards[1:]:
             if card.is_trump(self.game):
-                if not winning_card.is_trump(self.game) or (winning_card.is_trump(self.game) and card.suit_index() < winning_card.suit_index()):
+                if not winning_card.is_trump(self.game):
+                    winning_card = card
+                elif winning_card.rank == 'J' and (card.rank != 'J' or winning_card.suit_index() > card.suit_index()):
+                    winning_card = card
+                elif winning_card.suit_index() > card.suit_index() and card.rank != 'J':
                     winning_card = card
             else:
-                if not winning_card.is_trump(self.game) and card.suit == winning_card.suit and card.rank_index() > winning_card.rank_index():
+                if not winning_card.is_trump(self.game) and card.suit == winning_card.suit and card.rank_index(self.game) > winning_card.rank_index(self.game):
                     winning_card = card
         return winning_card

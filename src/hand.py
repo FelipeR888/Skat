@@ -1,6 +1,7 @@
 import logging
 from typing import List
 
+from .utilities import determine_multiplier
 from .enums import GameType
 from .card import Card
 
@@ -96,10 +97,10 @@ class Hand:
         # Idee: Stärke für jedes Spiel quantifizieren
         # Buben -> gut, Asse -> gut, Farben frei -> gut, Fehlkarten -> schlecht, aber man kann 2 drücken
         # Stärke muss mindestens einen gewissen Wert erreichen
-        jacks = [(c.suit, c.rank) for c in self.cards if c.rank == 'J']
-        multiplier = Hand._determine_multiplier(jacks)
+        jacks = [c for c in self.cards if c.rank == 'J']
+        multiplier = determine_multiplier(jacks)
 
-        aces = [(c.suit, c.rank) for c in self.cards if c.rank == 'A']
+        aces = [c for c in self.cards if c.rank == 'A']
         nr_farben_frei = self._get_nr_farben_frei()
 
         max_reizwert = 0
