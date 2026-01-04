@@ -74,7 +74,7 @@ class TestGameState(unittest.TestCase):
         second = Card('Clubs', 'K')
         third = Card('Diamonds', '7')
 
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, first)
 
     def test_determine_winning_card_non_trump_same_suit2(self):
@@ -86,7 +86,7 @@ class TestGameState(unittest.TestCase):
         second = Card('Clubs', 'K')
         third = Card('Diamonds', '7')
 
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, second)
 
     def test_determine_winning_card_non_trump_diff_suits(self):
@@ -98,7 +98,7 @@ class TestGameState(unittest.TestCase):
         second = Card('Spades', 'K')
         third = Card('Diamonds', 'A')
 
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, first)
 
     def test_determine_winning_card_trump_beats_non_trump(self):
@@ -109,7 +109,7 @@ class TestGameState(unittest.TestCase):
         second = Card('Spades', 'J')  # jack is always trump
         third = Card('Clubs', 'K')
 
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, second)
 
     def test_determine_winning_card_trump_jack_ordering(self):
@@ -122,7 +122,7 @@ class TestGameState(unittest.TestCase):
         third = Card('Diamonds', '7')
 
         # second jack (Clubs) has lower suit_index than first (Hearts) and should win
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, second)
 
     def test_determine_winning_card_null_jacks(self):
@@ -134,7 +134,7 @@ class TestGameState(unittest.TestCase):
         second = Card('Spades', 'J')
         third = Card('Diamonds', 'J')
 
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, first)
 
     def test_determine_winning_card_null_10(self):
@@ -146,7 +146,7 @@ class TestGameState(unittest.TestCase):
         second = Card('Clubs', 'K')
         third = Card('Diamonds', 'J')
 
-        winner = gs._determine_winning_card([first, second, third])
+        winner = determine_winning_card([first, second, third])
         self.assertEqual(winner, second)
 
 

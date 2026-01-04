@@ -37,3 +37,19 @@ def determine_multiplier(jacks: List[Card]) -> int:
                 break
 
         return max(mit, ohne) + 1
+
+
+def determine_winning_card(game: GameType, trick_cards: List[Card]) -> Card:
+    winning_card = trick_cards[0]
+    for card in trick_cards[1:]:
+        if card.is_trump(game):
+            if not winning_card.is_trump(game):
+                winning_card = card
+            elif winning_card.rank == 'J' and (card.rank != 'J' or winning_card.suit_index() > card.suit_index()):
+                winning_card = card
+            elif winning_card.suit_index() > card.suit_index() and card.rank != 'J':
+                winning_card = card
+        else:
+            if not winning_card.is_trump(game) and card.suit == winning_card.suit and card.rank_index(game) > winning_card.rank_index(game):
+                winning_card = card
+    return winning_card
