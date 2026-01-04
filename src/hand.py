@@ -111,20 +111,20 @@ class Hand:
                 continue
             else:
                 game_type = GameType(suit)
-                game_value = Card.SUITE_BASE_VALUE[game_type] * multiplier
+                game_value = Card.SUIT_BASE_VALUE[game_type] * multiplier
                 if game_value > max_reizwert:
                     game = game_type
                     max_reizwert = game_value
 
         if self._evaluate_grand(jacks, aces, nr_farben_frei) >= threshold_grand:
-            game_value = Card.SUITE_BASE_VALUE[GameType.GRAND] * multiplier
+            game_value = Card.SUIT_BASE_VALUE[GameType.GRAND] * multiplier
             if game_value > max_reizwert:
                 game = GameType.GRAND
                 max_reizwert = game_value
 
 
         if self._evaluate_null() <= threshold_null:
-            game_value = Card.SUITE_BASE_VALUE[GameType.NULL]
+            game_value = Card.SUIT_BASE_VALUE[GameType.NULL]
             if game_value > max_reizwert:
                 game = GameType.NULL
                 max_reizwert = game_value
@@ -165,9 +165,9 @@ class Hand:
 
     def determine_worst_card(self, game: GameType) -> Card:
         # Choose the card with the lowest usefulness score
-        return min(self.cards, key=lambda card: self._quantify_usefulness_of_card(card, game, want_points = False))
+        return min(self.cards, key=lambda card: self.quantify_usefulness_of_card(card, game, want_points = False))
 
-    def _quantify_usefulness_of_card(self, card: Card, game: GameType, want_points: bool = True) -> int:
+    def quantify_usefulness_of_card(self, card: Card, game: GameType, want_points: bool = True) -> int:
         if game == GameType.NULL:
             raise NotImplementedError("Card usefulness quantification for Null game is not implemented.")
 

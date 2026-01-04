@@ -15,7 +15,7 @@ class Card:
     SUITS = get_suits()
     RANKS = get_ranks()
 
-    SUITE_BASE_VALUE = {GameType.CLUBS: 12, GameType.SPADES: 11, GameType.HEARTS: 10, GameType.DIAMONDS: 9, GameType.GRAND: 24, GameType.NULL: 23}
+    SUIT_BASE_VALUE = {GameType.CLUBS: 12, GameType.SPADES: 11, GameType.HEARTS: 10, GameType.DIAMONDS: 9, GameType.GRAND: 24, GameType.NULL: 23}
     RANK_POINT_VALUE = {'7': 0, '8': 0, '9': 0, '10': 10, 'J': 2, 'Q': 3, 'K': 4, 'A': 11}
 
     def __init__(self, suit, rank):

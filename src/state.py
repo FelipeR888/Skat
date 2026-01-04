@@ -49,16 +49,16 @@ class PlayerView:
     def add_points(self, points: int) -> None:
         self.score += points
 
-    def get_playable_card_anspielen(self):
+    def get_playable_card_anspielen(self) -> Card:
         if not self.current_hand.cards:
             raise ValueError("No cards left in hand to play.")
         
         trump_suit = get_trump_suit_from_game(self.game_type)
         if self.ist_spieler:
             # While the non-players have trumps, the player wants to draw them out
-            trumpf_draußen = [card for card in self.unknown_cards if card.is_trump(self.game_type)]
-            if trumpf_draußen:
-                logging.debug(f"Player {self.player_index + 1} knows that trumps are still out there: {trumpf_draußen}. Since they are the Spieler, they will try to draw them out.")
+            trumpf_draussen = [card for card in self.unknown_cards if card.is_trump(self.game_type)]
+            if trumpf_draussen:
+                logging.debug(f"Player {self.player_index + 1} knows that trumps are still out there: {trumpf_draussen}. Since they are the Spieler, they will try to draw them out.")
                 play_trump = self._anspiel_trumpf_ziehen(trump_suit)
                 if play_trump:
                     return play_trump
@@ -74,13 +74,12 @@ class PlayerView:
                 return highest_suit_card
         
         logging.debug(f"Player {self.player_index + 1} does not have the highest card in any non-trump suit. They will play their safest card.")
-        return min(self.current_hand.cards, key=lambda card: self.current_hand._quantify_usefulness_of_card(card, self.game_type, want_points = False))
-
+        return min(self.current_hand.cards, key=lambda card: self.current_hand.quantify_usefulness_of_card(card, self.game_type, want_points = False))
 
     def _anspiel_trumpf_ziehen(self, trump_suit) -> Card | None:
-        trumps_in_hand = [card for card in self.cards if card.is_trump(self.game_type)]
+        trumps_in_hand = [card for card in self.current_hand.cards if card.is_trump(self.game_type)]
         if not trumps_in_hand:
-            return
+            return None
 
         highest_card = self._have_highest_card_in_suit(trump_suit, is_trump=True)
         if highest_card:
@@ -88,14 +87,45 @@ class PlayerView:
             return highest_card        
         else:
             # play the lowest trump to try to draw out others but not 10 / Ace
-            return min(trumps_in_hand, key=lambda card: self.current_hand._quantify_usefulness_of_card(card, self.game_type, want_points = False))
+            return min(trumps_in_hand, key=lambda card: self.current_hand.quantify_usefulness_of_card(card, self.game_type, want_points = False))
 
-    def get_playable_card_zugeben(self, first_card: Card, is_last: bool):
+    def get_playable_card_zugeben(self, first_card: Card, is_last: bool, second_card: Card = None, spieler_was_first: bool = False) -> Card:
+        if (is_last and not second_card) or (not is_last and second_card):
+            raise ValueError(f"A second card must exists iff player is last but is_last is {is_last}.")
+        trumpf_angespielt = first_card.is_trump(self.game_type)
+        muss_zugeben = True
+        playable_cards = get_valid_suit_cards(self.current_hand.cards, first_card.suit, trumpf_angespielt, self.game_type)
+        if not playable_cards:
+            muss_zugeben = False #no card of the first cards color --> can play any card
+            playable_cards = self.current_hand.cards
+        highest_card = self._have_highest_card_in_suit(first_card.suit, is_trump=trumpf_angespielt)
+        if self.ist_spieler:
+            if highest_card:
+                return highest_card
+            elif not muss_zugeben and not trumpf_angespielt:
+                if is_last:
+                    points_played = Card.RANK_POINT_VALUE[first_card] + Card.RANK_POINT_VALUE[second_card]
+                    if points_played > 6: #Try to win the trick by
+                        return self._stechen()
+                    else: #Abspatzen
+                        return min(playable_cards, key=lambda card: self.current_hand.quantify_usefulness_of_card(card, self.game_type, want_points = False))
+                else:
+                    return self._stechen()
+            else: #Cant win the trick, play worst card
+                return min(playable_cards, key=lambda card: self.current_hand.quantify_usefulness_of_card(card, self.game_type, want_points = False))
+        else:
+            if highest_card and not trumpf_angespielt:
+                return highest_card
+            elif spieler_was_first:
+                return self._stechen()
         pass
 
     def _have_highest_card_in_suit(self, suit: str, is_trump: bool = False) -> Card | None:
         # Check if there are any unknown cards in the same suit with higher rank, if not return the highest card
-        cards = get_valid_suit_cards(self.current_hand.cards, suit, is_trump, null_game=(self.game_type == GameType.NULL))
+        cards = get_valid_suit_cards(self.current_hand.cards, suit, is_trump, self.game_type)
+        if not cards:
+            return None
+
         if is_trump and 'J' in [card.rank for card in cards]:
             highest_card = min([card for card in cards if card.rank == 'J'], key=lambda c: c.suit_index())
         else:
@@ -110,6 +140,8 @@ class PlayerView:
             
         return highest_card
 
+    def _stechen(self) -> Card:
+        pass
 class GameState:
     """Tracks global in-play set and per-player perspectives."""
 

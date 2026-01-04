@@ -3,11 +3,11 @@ from typing import List
 from src.enums import GameType
 from .card import Card
 
-def get_valid_suit_cards(cards: List[Card], suit: str = None, is_trump: bool = False, null_game: bool = False) -> List[Card]:
+def get_valid_suit_cards(cards: List[Card], suit: str = None, is_trump: bool = False, game: GameType = GameType.NOTYETSET) -> List[Card]:
     """Returns a list of cards from the given suit."""
     valid_cards = []
     if suit:
-        valid_cards += [card for card in cards if card.suit == suit and (card.rank != 'J' or null_game)]
+        valid_cards += [card for card in cards if card.suit == suit and (card.rank != 'J' or game == GameType.NULL)]
 
     if is_trump:
         valid_cards += [card for card in cards if card.rank == 'J']
