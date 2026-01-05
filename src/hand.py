@@ -6,6 +6,9 @@ from .enums import GameType
 from .card import Card
 
 class Hand:
+    """
+    Represents a player's hand of cards and provides methods to evaluate it.
+    """
     def __init__(self, cards):
         self.cards = list(cards)
 
@@ -86,14 +89,16 @@ class Hand:
         value = 3 * len(jacks) + 2 * len(aces) + nr_farben_frei - 2 * (max(0, self._count_fehlkarten() - 2))
         logging.debug(f"Determined strength of Hand for Grand game: {value}")
         return value
+
     def _evaluate_null(self) -> int:
         dangerous_suits = 0
         for suit in Card.SUITS:
             if self._evaluate_null_danger(suit):
+                logging.debug(f"Cards of suit {suit} are risky for a NULL game.")
                 dangerous_suits += 1
         return dangerous_suits
 
-    def determine_reizwert(self, threshold: int = 10, threshold_grand: int = 12, threshold_null: int = 1) -> tuple[GameType, int]:
+    def determine_reizwert(self, threshold: int = 8, threshold_grand: int = 12, threshold_null: int = 1) -> tuple[GameType, int]:
         # Idee: Stärke für jedes Spiel quantifizieren
         # Buben -> gut, Asse -> gut, Farben frei -> gut, Fehlkarten -> schlecht, aber man kann 2 drücken
         # Stärke muss mindestens einen gewissen Wert erreichen
@@ -104,15 +109,19 @@ class Hand:
         nr_farben_frei = self._get_nr_farben_frei()
 
         max_reizwert = 0
+        best_strength = 0
         game = GameType.PASS
 
         for suit in Card.SUITS:
-            if self._evaluate_suit_game(suit, jacks, aces, nr_farben_frei) < threshold:
+            strength = self._evaluate_suit_game(suit, jacks, aces, nr_farben_frei)
+            if strength < threshold:
                 continue
             else:
                 game_type = GameType(suit)
                 game_value = Card.SUIT_BASE_VALUE[game_type] * multiplier
-                if game_value > max_reizwert:
+                if game_value > max_reizwert or strength >= best_strength + 2:
+                    # the latter 'or' case is to allow for much stronger games to take precedence over higher valued suits
+                    best_strength = strength
                     game = game_type
                     max_reizwert = game_value
 
@@ -132,7 +141,9 @@ class Hand:
         logging.debug(f"Best bet for hand {self.show} is game: {game} with Reizwert: {max_reizwert}")
         return game, max_reizwert
     
-    def _druecken(self, game) -> List[Card]:
+    def _druecken(self, game: GameType) -> List[Card]:
+        if game == GameType.PASS:
+            raise ValueError("Somehow the person who wanted to play has suddenly decided that thay can't anymore. This should never happen.")
         dropped = []
         if game == GameType.NULL:
             for _ in range(2):
@@ -157,34 +168,34 @@ class Hand:
         
         if value < bid:
             logging.info(f"Cannot meet the bid of {bid} with any game after taking the Skat.")
-            return GameType.SURRENDER
-            #TODO: Eigentlich sollte das wohl nur ein Debug statement sein und Spieler MUSS dann Schneider / Schwarz spielen bzw. sogar ansagen
+            #TODO: Eigentlich sollte das wohl nur ein Debug statement sein
+            # der Spieler MUSS dann Schneider / Schwarz spielen bzw. sogar ansagen oder Buben drücken.
+            # Wenn das nicht passiert wird das Spiel in der Endauswertung als Verloren mit dem Reizwert gewertet.
         gedrueckte_karten = self._druecken(game)
 
         return game, gedrueckte_karten
 
     def determine_worst_card(self, game: GameType) -> Card:
         # Choose the card with the lowest usefulness score
-        return min(self.cards, key=lambda card: self.quantify_usefulness_of_card(card, game, want_points = False))
+        return min(self.cards, key=lambda card: self.quantify_usefulness_of_card(card, game, avoid_points= False))
 
-    def quantify_usefulness_of_card(self, card: Card, game: GameType, want_points: bool = True) -> int:
+    def quantify_usefulness_of_card(self, card: Card, game: GameType, avoid_points: bool = True) -> int:
         if game == GameType.NULL:
             raise NotImplementedError("Card usefulness quantification for Null game is not implemented.")
 
         score = 100
         if card.is_trump(game):
             score += 20
+        else:
+            if card.rank == 'A':
+                score += 20 #trump aces are valued as trumps not as aces
+            if card.rank != 'A' and card.suit not in {c.suit for c in self.cards if c.rank == 'A'}:
+                score -= 20 #no ace in that suit, bad card
         
         if card.rank == 'J':
-            score += 8 #jacks better than normal trumps but i want this to be overruled by point value of 10s / aces
+            score += 8 #jacks better than normal trumps but I want this to be overruled by point value of 10s / aces
 
-        if card.rank == 'A' and not card.is_trump(game):
-            score += 20 #trump aces are valued as trumps not as aces
-
-        if card.rank != 'A' and card.suit not in {c.suit for c in self.cards if c.rank == 'A'}:
-            score -= 20 #no ace in that suit, bad card
-
-        if want_points:
+        if avoid_points:
             score += Card.RANK_POINT_VALUE.get(card.rank)
         else:
             score -= Card.RANK_POINT_VALUE.get(card.rank)

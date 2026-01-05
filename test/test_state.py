@@ -32,7 +32,7 @@ class TestGameState(unittest.TestCase):
 
         # simulate a play: first card from player 0
         card = hands[0].cards[0]
-        gs.observe_play(card)
+        gs.observe_play(0, card)
 
         # global_in_play no longer contains that card
         self.assertNotIn(card, gs.global_in_play)
@@ -64,90 +64,6 @@ class TestGameState(unittest.TestCase):
         # points added equal to sum of rank point values of gedrueckte cards
         expected_points = sum(Card.RANK_POINT_VALUE[c.rank] for c in gedrueckte)
         self.assertEqual(gs.get_player_view(winner).score, before_score + expected_points)
-
-    def test_determine_winning_card_non_trump_same_suit(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        # set a game where Hearts are trump so Clubs are non-trump
-        gs.game = GameType.HEARTS
-
-        first = Card('Clubs', '10')
-        second = Card('Clubs', 'K')
-        third = Card('Diamonds', '7')
-
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, first)
-
-    def test_determine_winning_card_non_trump_same_suit2(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        # set a game where Hearts are trump so Clubs are non-trump
-        gs.game = GameType.HEARTS
-
-        first = Card('Clubs', '9')
-        second = Card('Clubs', 'K')
-        third = Card('Diamonds', '7')
-
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, second)
-
-    def test_determine_winning_card_non_trump_diff_suits(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        # set a game where Hearts are trump so Clubs are non-trump
-        gs.game = GameType.HEARTS
-
-        first = Card('Clubs', '10')
-        second = Card('Spades', 'K')
-        third = Card('Diamonds', 'A')
-
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, first)
-
-    def test_determine_winning_card_trump_beats_non_trump(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        gs.game = GameType.HEARTS
-
-        first = Card('Clubs', 'A')
-        second = Card('Spades', 'J')  # jack is always trump
-        third = Card('Clubs', 'K')
-
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, second)
-
-    def test_determine_winning_card_trump_jack_ordering(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        gs.game = GameType.SPADES
-
-        # two jacks: ordering decided by suit_index comparison in implementation
-        first = Card('Hearts', 'J')
-        second = Card('Clubs', 'J')
-        third = Card('Diamonds', '7')
-
-        # second jack (Clubs) has lower suit_index than first (Hearts) and should win
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, second)
-
-    def test_determine_winning_card_null_jacks(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        # Null Game so Jacks are not trumps
-        gs.game = GameType.NULL
-
-        first = Card('Clubs', '10')
-        second = Card('Spades', 'J')
-        third = Card('Diamonds', 'J')
-
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, first)
-
-    def test_determine_winning_card_null_10(self):
-        gs = GameState(dealer_index=0, num_players=3)
-        # Null Game so 10s are lower than Queens / Kings
-        gs.game = GameType.NULL
-
-        first = Card('Clubs', '10')
-        second = Card('Clubs', 'K')
-        third = Card('Diamonds', 'J')
-
-        winner = determine_winning_card([first, second, third])
-        self.assertEqual(winner, second)
 
 
 if __name__ == '__main__':

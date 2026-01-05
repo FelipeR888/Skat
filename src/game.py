@@ -10,7 +10,9 @@ class Game:
 
         self.deck.shuffle()
         self.state = GameState(dealer_index=dealer)
-        self.state.register_deal(self.deck.deal())
+        hands, skat = self.deck.deal()
+        logging.info(f"Player {dealer + 1} has dealt.")
+        self.state.register_deal(hands, skat)
 
     def reizen(self, dealer: int) -> tuple[int, int]:
         """Perform the Reizen (bidding) phase.
@@ -78,27 +80,49 @@ class Game:
 
 
     def play(self):
-        self.state.register_winning_bid(self.reizen(self.state.dealer))
+        winner, reizwert = self.reizen(self.state.dealer.player_index)
+        if winner == -1:
+            logging.info("All players passed. No declarer.")
+            return -1, 0
+
+        self.state.register_winning_bid(winner, reizwert)
 
         declarer_hand = self.get_player_hand(self.state.spieler.player_index)
         logging.info(f"Player {self.state.spieler.player_index + 1} will add the Skat into their Hand choose what game is played.")
         game, gedrueckte_karten = declarer_hand.take_skat_and_determine_game(self.state.original_skat, self.state.winning_bid)
         self.state.register_game_announcement(game, gedrueckte_karten, declarer_hand)
 
+        for i in range(10):
+            logging.info(f"--- Starting Round {i + 1} ---")
+            logging.info(f"Player {self.state.kommt_raus.player_index + 1} will start.")
+            self.play_round()
+
+        return self.state.evaluate_game_result()
     
     def play_round(self):
         view_first_player = self.state.kommt_raus
         view_second_player = self.state.get_next_player(view_first_player)
         view_third_player = self.state.get_next_player(view_second_player)
-        
+
+        logging.debug(f"- player {view_first_player.player_index + 1}'s turn. -")
         first_card = view_first_player.get_playable_card_anspielen()
-        self.state.observe_play(first_card)
+        logging.info(f"Player {view_first_player.player_index + 1} plays {first_card}")
+        logging.debug(f"Cards in Player {view_first_player.player_index + 1}'s hand were {view_first_player.current_hand}")
+        self.state.observe_play(view_first_player.player_index, first_card)
 
-        second_card = view_second_player.get_playable_card_zugeben(first_card, is_last = False)
-        self.state.observe_play(second_card)
+        logging.debug(f"- player {view_second_player.player_index + 1}'s turn. -")
+        second_card = view_second_player.get_playable_card_zugeben(first_card, spieler_was_first = view_first_player.ist_spieler)
+        logging.info(f"Player {view_second_player.player_index + 1} plays {second_card}")
+        logging.debug(f"Cards in Player {view_second_player.player_index + 1}'s hand were {view_second_player.current_hand}")
+        self.state.verify_valid_play(first_card, second_card, view_second_player.player_index)
+        self.state.observe_play(view_second_player.player_index, second_card)
 
-        third_card = view_third_player.get_playable_card_zugeben(first_card, is_last = True)
-        self.state.observe_play(third_card)
+        logging.debug(f"- player {view_third_player.player_index + 1}'s turn. -")
+        third_card = view_third_player.get_playable_card_zugeben(first_card, second_card = second_card, spieler_was_first = view_first_player.ist_spieler)
+        logging.info(f"Player {view_third_player.player_index + 1} plays {third_card}")
+        logging.debug(f"Cards in Player {view_third_player.player_index + 1}'s hand were {view_third_player.current_hand}")
+        self.state.verify_valid_play(first_card, third_card, view_third_player.player_index)
+        self.state.observe_play(view_third_player.player_index, third_card)
 
         self.state.evaluate_trick(first_card, second_card, third_card)
 

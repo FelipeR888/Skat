@@ -1,4 +1,5 @@
 from typing import List
+import logging
 
 from .card import Card
 from .hand import Hand
@@ -16,6 +17,9 @@ class Deck:
             raise ValueError("Incorrect deal configuration for Skat deck.")
         hands = [Hand(self.cards[i*cards_per_player:(i+1)*cards_per_player]) for i in range(num_players)]
         skat = self.cards[-skat_size:]
+        for i, hand in enumerate(hands):
+            logging.debug(f" Hand {i} consists of the following cards: {hand}")
+        logging.debug(f"Skat is {skat}")
         return hands, skat
 
     @staticmethod
