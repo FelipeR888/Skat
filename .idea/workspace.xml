@@ -5,14 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8f0ff373-f7df-41ed-98a9-5ff4846231ab" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/deck.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/deck.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hand.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hand.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/state.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/utilities.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/test_state.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_state.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/test_utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_utilities.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/player_view.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/player_view.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -42,7 +35,7 @@
     &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;run__ci&quot;,
     &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;C:/Users/d92414/Documents/Aufgabe/Skat&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -50,11 +43,12 @@
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
     &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
-  <component name="RunManager" selected="Python.run_tests">
+  <component name="RunManager" selected="Python.main">
     <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="Skat" />
       <option name="ENV_FILES" value="" />
@@ -147,8 +141,8 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.run_tests" />
         <item itemvalue="Python.main" />
+        <item itemvalue="Python.run_tests" />
         <item itemvalue="Python tests.Python tests for test.test_state.TestGameState.test_determine_winning_card_number_wins" />
         <item itemvalue="Python tests.Python tests for test.test_state.TestGameState.test_determine_winning_card_jack_wins_vs_clubs" />
         <item itemvalue="Python tests.Python tests for test.test_utilities.TestUtilities.test_determine_multiplier_empty_and_various" />
@@ -194,7 +188,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/game.py</url>
-          <line>97</line>
+          <line>132</line>
           <option name="timeStamp" value="4" />
         </line-breakpoint>
       </breakpoints>

@@ -1,3 +1,5 @@
+from email.utils import specialsre
+
 from .card import Card
 from .enums import GameType
 from .hand import Hand
