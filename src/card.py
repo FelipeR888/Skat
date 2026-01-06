@@ -2,21 +2,40 @@ from typing import List
 
 from .enums import GameType
 
+
 def get_suits() -> List[str]:
-    return ['Clubs', 'Spades', 'Hearts', 'Diamonds']
+    return ["Clubs", "Spades", "Hearts", "Diamonds"]
+
 
 def get_ranks(game: GameType = GameType.NOTYETSET) -> List[str]:
     if game != GameType.NULL:
-        return ['7', '8', '9', 'J', 'Q', 'K', '10', 'A']
+        return ["7", "8", "9", "J", "Q", "K", "10", "A"]
     else:
-        return ['7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+        return ["7", "8", "9", "10", "J", "Q", "K", "A"]
+
 
 class Card:
     SUITS = get_suits()
     RANKS = get_ranks()
 
-    SUIT_BASE_VALUE = {GameType.CLUBS: 12, GameType.SPADES: 11, GameType.HEARTS: 10, GameType.DIAMONDS: 9, GameType.GRAND: 24, GameType.NULL: 23}
-    RANK_POINT_VALUE = {'7': 0, '8': 0, '9': 0, '10': 10, 'J': 2, 'Q': 3, 'K': 4, 'A': 11}
+    SUIT_BASE_VALUE = {
+        GameType.CLUBS: 12,
+        GameType.SPADES: 11,
+        GameType.HEARTS: 10,
+        GameType.DIAMONDS: 9,
+        GameType.GRAND: 24,
+        GameType.NULL: 23,
+    }
+    RANK_POINT_VALUE = {
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 10,
+        "J": 2,
+        "Q": 3,
+        "K": 4,
+        "A": 11,
+    }
 
     def __init__(self, suit, rank):
         if suit not in get_suits():
@@ -45,6 +64,6 @@ class Card:
 
     def is_trump(self, game: GameType) -> bool:
         if game != GameType.NULL:
-            return self.rank == 'J' or self.suit == game.value
+            return self.rank == "J" or self.suit == game.value
         else:
             return False
