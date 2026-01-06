@@ -110,7 +110,7 @@ class PlayerView:
         highest_card = self._have_highest_card_in_suit(trump_suit, is_trump=True)
         if highest_card:
             logging.debug(
-                f"I have the highest remaining trump and will lead it to draw out other trumps."
+                "I have the highest remaining trump and will lead it to draw out other trumps."
             )
             return highest_card
         elif "J" in [card.rank for card in trumps_in_hand] and (
@@ -118,12 +118,12 @@ class PlayerView:
             or Card(trump_suit, "10") in self.unknown_cards
         ):
             logging.debug(
-                f"I do not have the highest trump but i know there are high-point trumps out there, so i will play a jack"
+                "I do not have the highest trump but i know there are high-point trumps out there, so i will play a jack"
             )
             return [card for card in trumps_in_hand if card.rank == "J"][0]
         else:
             logging.debug(
-                f"I want to draw out the higher trumps, so i will play a low trump with low points."
+                "I want to draw out the higher trumps, so i will play a low trump with low points."
             )
             return self._get_least_valuable_card_to_play(
                 trumps_in_hand, avoid_points=True
@@ -132,11 +132,12 @@ class PlayerView:
     def get_playable_card_null(
         self, playable_cards: list[Card], muss_zugeben: bool = True
     ) -> Card:
-        suit_counts = {s: 0 for s in Card.SUITS}
+        suit_counts = dict.fromkeys(Card.SUITS, 0)
+
         for c in self.current_hand.cards:
             suit_counts[c.suit] += 1
 
-        possible_suits = set(c.suit for c in playable_cards)
+        possible_suits = (c.suit for c in playable_cards)
 
         if muss_zugeben:
             # play lowest card of longest suit
@@ -179,101 +180,125 @@ class PlayerView:
         )
 
         if self.ist_spieler:
-            if highest_card:
-                logging.debug("I have the highest card of the suit, i will play it.")
-                return highest_card
-            elif not muss_zugeben and not trumpf_angespielt:
-                if second_card:
-                    points_played = (
-                        Card.RANK_POINT_VALUE[first_card.rank]
-                        + Card.RANK_POINT_VALUE[second_card.rank]
-                    )
-                    if points_played > 6:  # Try to win the trick by
-                        logging.debug(
-                            f"I will try to win the trick. If i can't ill discard something low."
-                        )
-                        return self._stechen(playable_cards, cards_in_current_trick)
-                    else:  # Abspatzen
-                        logging.debug(
-                            f"There are hardly any points in the trick. I will use it to get rid of a bad card."
-                        )
-                        return self._get_least_valuable_card_to_play(
-                            playable_cards, avoid_points=True
-                        )
-                else:
-                    logging.debug(
-                        f"I will try to win the trick. If i cant ill discard something low. The other player will still add another card."
-                    )
-                    return self._stechen(playable_cards, cards_in_current_trick)
-            else:  # Cant win the trick, play worst card
-                logging.debug(
-                    f"I can not play a trump card and don't have the highest card of the suit. I will play something low."
-                )
-                return self._get_least_valuable_card_to_play(
-                    playable_cards, avoid_points=True
-                )
+            return self._get_playable_card_zugeben_spieler(
+                playable_cards,
+                cards_in_current_trick,
+                highest_card,
+                muss_zugeben,
+                trumpf_angespielt,
+            )
         else:
             if highest_card and not trumpf_angespielt:
                 logging.debug(
                     f"I have the highest remaining card of the lead color {highest_card} so i will play it."
                 )
                 return highest_card
-            elif spieler_was_first:
-                if second_card:
-                    if (
-                        determine_winning_card(
-                            self.game_type, [first_card, second_card]
-                        )
-                        == first_card
-                    ):
-                        logging.debug(
-                            f"The Spieler is currently winning, so i will try to win the trick. If i can't i will discard a low point card."
-                        )
-                        return self._stechen(playable_cards, cards_in_current_trick)
-                    else:
-                        # Schmieren
-                        logging.debug(
-                            f"My teammate has won the trick, so i will try to add points."
-                        )
-                        return self._get_least_valuable_card_to_play(
-                            playable_cards, avoid_points=False
-                        )
-                else:
+            return self._get_playable_card_zugeben_nichtspieler(
+                playable_cards, cards_in_current_trick, spieler_was_first
+            )
+
+    def _get_playable_card_zugeben_spieler(
+        self,
+        playable_cards: list[Card],
+        cards_in_current_trick: list[Card],
+        highest_card: Card | None,
+        muss_zugeben: bool,
+        trumpf_angespielt: bool,
+    ) -> Card:
+        if highest_card:
+            logging.debug("I have the highest card of the suit, i will play it.")
+            return highest_card
+        elif not muss_zugeben and not trumpf_angespielt:
+            if len(cards_in_current_trick) == 2:
+                points_played = (
+                    Card.RANK_POINT_VALUE[cards_in_current_trick[0].rank]
+                    + Card.RANK_POINT_VALUE[cards_in_current_trick[1].rank]
+                )
+                if points_played > 6:  # Try to win the trick by
                     logging.debug(
-                        f"The Spieler is has played first, so i will try to win the trick. If i can't i will discard a low point card."
+                        "I will try to win the trick. If i can't ill discard something low."
                     )
                     return self._stechen(playable_cards, cards_in_current_trick)
-            elif second_card:
+                else:  # Abspatzen
+                    logging.debug(
+                        "There are hardly any points in the trick. I will use it to get rid of a bad card."
+                    )
+                    return self._get_least_valuable_card_to_play(
+                        playable_cards, avoid_points=True
+                    )
+            else:
+                logging.debug(
+                    "I will try to win the trick. If i cant ill discard something low. The other player will still add another card."
+                )
+                return self._stechen(playable_cards, cards_in_current_trick)
+        else:  # Cant win the trick, play worst card
+            logging.debug(
+                "I can not play a trump card and don't have the highest card of the suit. I will play something low."
+            )
+            return self._get_least_valuable_card_to_play(
+                playable_cards, avoid_points=True
+            )
+
+    def _get_playable_card_zugeben_nichtspieler(
+        self,
+        playable_cards: list[Card],
+        cards_in_current_trick: list[Card],
+        spieler_was_first: bool,
+    ) -> Card:
+        if spieler_was_first:
+            if len(cards_in_current_trick) == 2:
                 if (
-                    determine_winning_card(self.game_type, [first_card, second_card])
-                    == first_card
+                    determine_winning_card(self.game_type, cards_in_current_trick)
+                    == cards_in_current_trick[0]
                 ):
+                    logging.debug(
+                        "The Spieler is currently winning, so i will try to win the trick. If i can't i will discard a low point card."
+                    )
+                    return self._stechen(playable_cards, cards_in_current_trick)
+                else:
                     # Schmieren
                     logging.debug(
-                        f"My teammate has won the trick, so i will try to add points."
+                        "My teammate has won the trick, so i will try to add points."
                     )
                     return self._get_least_valuable_card_to_play(
                         playable_cards, avoid_points=False
                     )
-                else:
-                    logging.debug(
-                        f"The Spieler is currently winning, so i will try to win the trick. If i can't i will discard a low point card."
-                    )
-                    return self._stechen(playable_cards, cards_in_current_trick)
-            elif self._higher_card_unknown(first_card):
-                logging.debug(
-                    f"Spieler is last and will probably get the trick, best play a low card."
-                )
-                return self._get_least_valuable_card_to_play(
-                    playable_cards, avoid_points=True
-                )
             else:
                 logging.debug(
-                    f"My Teammate has played the highest remaining card of the suit, so i can add points."
+                    "The Spieler is has played first, so i will try to win the trick. If i can't i will discard a low point card."
+                )
+                return self._stechen(playable_cards, cards_in_current_trick)
+        elif len(cards_in_current_trick) == 2:
+            if (
+                determine_winning_card(self.game_type, cards_in_current_trick)
+                == cards_in_current_trick[0]
+            ):
+                # Schmieren
+                logging.debug(
+                    "My teammate has won the trick, so i will try to add points."
                 )
                 return self._get_least_valuable_card_to_play(
                     playable_cards, avoid_points=False
                 )
+            else:
+                logging.debug(
+                    "The Spieler is currently winning, so i will try to win the trick. If i can't i will discard a low point card."
+                )
+                return self._stechen(playable_cards, cards_in_current_trick)
+        elif self._higher_card_unknown(cards_in_current_trick[0]):
+            logging.debug(
+                "Spieler is last and will probably get the trick, best play a low card."
+            )
+            return self._get_least_valuable_card_to_play(
+                playable_cards, avoid_points=True
+            )
+        else:
+            logging.debug(
+                "My Teammate has played the highest remaining card of the suit, so i can add points."
+            )
+            return self._get_least_valuable_card_to_play(
+                playable_cards, avoid_points=False
+            )
 
     def _get_least_valuable_card_to_play(
         self, playable_cards: list[Card], avoid_points: bool
@@ -312,9 +337,7 @@ class PlayerView:
         else:
             highest_card = max(cards, key=lambda c: c.rank_index())
 
-        cards_to_compare = cards_in_current_trick or [] + [
-            c for c in self.unknown_cards
-        ]
+        cards_to_compare = cards_in_current_trick or [] + list(self.unknown_cards)
         for unknown_card in cards_to_compare:
             if is_trump and unknown_card.rank == "J":
                 if unknown_card.suit_index() > highest_card.suit_index():
@@ -345,7 +368,7 @@ class PlayerView:
                 winning_cards, avoid_points=False
             )
         else:
-            logging.debug(f"I do not have any card that would win the trick.")
+            logging.debug("I do not have any card that would win the trick.")
             return self._get_least_valuable_card_to_play(
                 playable_cards, avoid_points=True
             )
