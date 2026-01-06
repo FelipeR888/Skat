@@ -1,6 +1,8 @@
 # Skat
 
-Small Python implementation of the Skat card game used for exercises and tests.
+Python implementation of the Skat card game. 
+Run main to see a full game with justifications why each action has been taken / card has been played.
+Set logging level to 'INFO' to only see what an observer would see. 
 
 **Contents**
 - [src/](src/) — package source
@@ -22,7 +24,3 @@ Small Python implementation of the Skat card game used for exercises and tests.
 4. This Hands Player is set as the `Spieler`, takes the Skat, determines which game they want to play, and puts 2 Cards away (`Drücken`)
 5. 10 Rounds (i.e. all 30 Cards) are played in which each Player plays the legal card in their best interest according to their Player View. After each round the Winner of the Trick is determined and the state updated accordingly. 
 6. Finally, the winner of the game is announced and scored.
-
-**Requirements**
-- Python 3.8+
-

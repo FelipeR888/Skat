@@ -164,8 +164,8 @@ class Hand:
 
     def _druecken(self, game: GameType) -> List[Card]:
         if game == GameType.PASS:
-            raise ValueError(
-                "Somehow the person who wanted to play has suddenly decided that thay can't anymore. This should never happen."
+            raise NotImplementedError(
+                "Somehow the person who wanted to play has suddenly decided that they can't anymore."
             )
         dropped = []
         if game == GameType.NULL:
