@@ -43,20 +43,3 @@ jobs:
         with:
           name: release-dists
           path: dist/
-
-  sonarqube-scan:
-    runs-on: windows-latest
-    needs: release-build
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: Run SonarCloud scan
-        uses: sonarsource/sonarcloud-github-action@91d2f4f7d0a65fdca8e7cd9f7a08efe62dd67e77
-        with:
-          organization: ${{ secrets.SONAR_ORG }}
-          token: ${{ secrets.SONAR_TOKEN }}
-          projectKey: skat
-          projectName: Skat
