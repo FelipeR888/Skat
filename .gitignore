@@ -34,3 +34,5 @@ htmlcov/
 
 # Logs
 *.log
+
+.idea/workspace.xml

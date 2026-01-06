@@ -5,14 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8f0ff373-f7df-41ed-98a9-5ff4846231ab" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.github/workflows/python-build.yml" beforeDir="false" afterPath="$PROJECT_DIR$/.github/workflows/python-build.yml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/deck.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/deck.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/game.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/game.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/hand.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/hand.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/state.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/state.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/utilities.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/test_state.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_state.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/test_utilities.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/test_utilities.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -36,13 +30,13 @@
     "Python tests.Python tests for test.test_state.TestGameState.test_determine_winning_card_jack_wins_vs_clubs.executor": "Run",
     "Python tests.Python tests for test.test_state.TestGameState.test_determine_winning_card_number_wins.executor": "Run",
     "Python tests.Python tests for test.test_utilities.TestUtilities.test_determine_multiplier_empty_and_various.executor": "Run",
-    "Python.main.executor": "Debug",
+    "Python.main.executor": "Run",
     "Python.run_tests.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "run__ci",
     "junie.onboarding.icon.badge.shown": "true",
     "last_opened_file_path": "C:/Users/d92414/Documents/Aufgabe/Skat",
     "node.js.detected.package.eslint": "true",
@@ -50,6 +44,7 @@
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "to.speed.mode.migration.done": "true",
     "vue.rearranger.settings.migration": "true"
   }
@@ -194,7 +189,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/game.py</url>
-          <line>97</line>
+          <line>132</line>
           <option name="timeStamp" value="4" />
         </line-breakpoint>
       </breakpoints>
