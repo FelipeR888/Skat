@@ -7,9 +7,7 @@ from .card import Card
 
 
 class Hand:
-    """
-    Represents a player's hand of cards and provides methods to evaluate it.
-    """
+    # Represents a player's hand of cards and provides methods to evaluate it.
 
     def __init__(self, cards):
         self.cards = list(cards)
@@ -26,7 +24,8 @@ class Hand:
 
     @staticmethod
     def _determine_multiplier(jacks: List[Card]) -> int:
-        # mit / ohne n, spiel n + 1
+        # with or without the top n jacks, the multiplier is n+1,
+        # depending on whether you have or lack more of the top jacks.
         mit = 0
         ohne = 0
         for suit in Card.SUITS:
@@ -44,20 +43,23 @@ class Hand:
         return max(mit, ohne) + 1
 
     def _farbe_frei(self, suit: str) -> bool:
+        # counts if the hand has no non-jack cards of a given suit
         for card in self.cards:
             if card.suit == suit and card.rank != "J":
                 return False
         return True
 
     def _get_nr_farben_frei(self) -> int:
+        # counts the number of suits for which the hand has no non-jack cards
         count = 0
         for suit in Card.SUITS:
             if self._farbe_frei(suit):
                 count += 1
         return count
 
-    def _count_fehlkarten(self, suit: str = None) -> int:
-        # nicht-Trümpfe ohne zugehöriges Ass auf der Hand
+    def _count_bad_cards(self, suit: str = None) -> int:
+        # non-trumps without the corresponding ace are bad cards as you are likely to lose the trick in which these are played.
+        # this function counts the number of such cards, either for a given suit or across all suits if no suit is specified.
         count = 0
         for card in self.cards:
             if card.rank in ("J", "A") or card.suit == suit:
@@ -67,7 +69,13 @@ class Hand:
         return count
 
     def _evaluate_null_danger(self, suit) -> bool:
-        # Sieben Neun Bauer steht wie eine Mauer
+        """
+        This function evaluates whether a given suit is dangerous for a Null game.
+        It returns True if the suit is considered dangerous, and False otherwise.
+        There is a common saying "Sieben Neun Bauer steht wie eine Mauer".
+        Which tells you that if you have the 7, 9 and J of a single suit, this suit is safe for a Null game.
+        """
+
         suit_cards = [c.rank for c in self.cards if c.suit == suit]
         if len(suit_cards) == 0:
             return False
@@ -85,30 +93,41 @@ class Hand:
         return True
 
     def _evaluate_suit_game(self, suit, jacks, aces, nr_farben_frei) -> int:
+        """
+        this evaluates a game where the given suit is trump, quantifying the strength of the hand for this game type.
+        the heuristic applied is based on the following considerations:
+        Jacks --> very good, suit trumps --> good, aces --> good, farben frei --> good,
+        cards from suit without ace --> bad, but you can get rid of up to 2 of them by druecken, so only count the excess as bad.
+        """
+
         suit_trumps = [c for c in self.cards if c.suit == suit and c.rank != "J"]
-        # Jacks --> very good, suit trumps --> good, aces --> good, farben frei --> good, fehlkarten --> bad, aber man kann 2 drücken
         value = (
             2 * len(jacks)
             + len(suit_trumps)
             + len(aces)
             + nr_farben_frei
-            - (max(0, self._count_fehlkarten(suit) - 2))
+            - (max(0, self._count_bad_cards(suit) - 2))
         )
         logging.debug(f"Determined strength of Hand for suit game {suit}: {value}")
         return value
 
     def _evaluate_grand(self, jacks, aces, nr_farben_frei) -> int:
-        # Jacks --> very good, aces --> good, farben frei --> good, fehlkarten --> very bad, aber man kann 2 drücken
+        """
+        this evaluates a Grand game, quantifying the strength of the hand for this game type.
+        Jacks --> very good, aces --> pretty good, farben frei --> good,
+        cards from suit without ace --> very bad
+        """
         value = (
             3 * len(jacks)
             + 2 * len(aces)
             + nr_farben_frei
-            - 2 * (max(0, self._count_fehlkarten() - 2))
+            - 2 * (max(0, self._count_bad_cards() - 2))
         )
         logging.debug(f"Determined strength of Hand for Grand game: {value}")
         return value
 
     def _evaluate_null(self) -> int:
+        # quantifies the danger of playing a NULL game
         dangerous_suits = 0
         for suit in Card.SUITS:
             if self._evaluate_null_danger(suit):
@@ -119,9 +138,12 @@ class Hand:
     def determine_reizwert(
         self, threshold: int = 8, threshold_grand: int = 12, threshold_null: int = 1
     ) -> tuple[GameType, int]:
-        # Idee: Stärke für jedes Spiel quantifizieren
-        # Buben -> gut, Asse -> gut, Farben frei -> gut, Fehlkarten -> schlecht, aber man kann 2 drücken
-        # Stärke muss mindestens einen gewissen Wert erreichen
+        """
+        determines how high we can go during Reizen by determine the highest valued game we would want to play
+        heuristic applied:
+        Jacks --> very good, suit trumps --> good, aces --> good, farben frei --> good, cards from suit without ace --> bad
+        We should at least a certain strength for a game to be willing to play it.
+        """
         jacks = [c for c in self.cards if c.rank == "J"]
         multiplier = determine_multiplier(jacks)
 
@@ -163,6 +185,7 @@ class Hand:
         return game, max_reizwert
 
     def _druecken(self, game: GameType) -> List[Card]:
+        # this function determines which cards to drop when taking the Skat, based on the game type we want to play.
         if game == GameType.PASS:
             raise NotImplementedError(
                 "Somehow the person who wanted to play has suddenly decided that they can't anymore."
@@ -193,9 +216,10 @@ class Hand:
             logging.info(
                 f"Cannot meet the bid of {bid} with any game after taking the Skat."
             )
-            # TODO: Eigentlich sollte das wohl nur ein Debug statement sein
-            # der Spieler MUSS dann Schneider / Schwarz spielen bzw. sogar ansagen oder Buben drücken.
-            # Wenn das nicht passiert wird das Spiel in der Endauswertung als Verloren mit dem Reizwert gewertet.
+            # TODO: This should probably just be a DEBUG statement.
+            #  If this happens, the PLAYER needs to play (and maybe announce) Schneider / Schwarz spielen
+            #  (or they could get rid of Jacks).
+            #  Otherwise the game will be lost at the end.
         gedrueckte_karten = self._druecken(game)
 
         return game, gedrueckte_karten
@@ -229,7 +253,7 @@ class Hand:
                 score -= 20  # no ace in that suit, bad card
 
         if card.rank == "J":
-            score += 8  # jacks better than normal trumps but I want this to be overruled by point value of 10s / aces
+            score += 8  # jacks better than normal trumps, but I want this to be overruled by point value of 10s / aces
 
         if avoid_points:
             score += Card.RANK_POINT_VALUE.get(card.rank)

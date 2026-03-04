@@ -1,4 +1,3 @@
-from typing import List
 import logging
 
 from .card import Card
@@ -6,6 +5,8 @@ from .hand import Hand
 
 
 class Deck:
+    # Baseclass for a Full Deck of Skat cards.
+
     def __init__(self):
         self.cards = [Card(suit, rank) for suit in Card.SUITS for rank in Card.RANKS]
 
@@ -15,6 +16,7 @@ class Deck:
         random.shuffle(self.cards)
 
     def deal(self, num_players=3, cards_per_player=10, skat_size=2):
+        """Deals 10 Cards to each of the 3 players and 2 cards to the Skat."""
         if num_players * cards_per_player + skat_size != len(self.cards):
             raise ValueError("Incorrect deal configuration for Skat deck.")
         hands = [
@@ -26,14 +28,3 @@ class Deck:
             logging.debug(f" Hand {i} consists of the following cards: {hand}")
         logging.debug(f"Skat is {skat}")
         return hands, skat
-
-    @staticmethod
-    def test_complete_deck(hands: List[Hand], skat: List[Card]):
-        all_cards = []
-        for hand in hands:
-            all_cards.extend(hand.cards)
-        all_cards.extend(skat)
-        assert len(all_cards) == 32, f"Expected 32 cards, got {len(all_cards)}"
-        card_set = {(card.suit, card.rank) for card in all_cards}
-        assert len(card_set) == 32, f"Expected 32 unique cards, got {len(card_set)}"
-        print("Test passed: All 32 cards are present and unique.")

@@ -14,9 +14,10 @@ from .deck import Deck
 
 
 class GameState:
-    """Tracks global game state."""
+    """Tracks global game state and coordinates between player views."""
 
     def __init__(self, dealer_index: int, num_players: int = 3):
+        """Initialize the game state for a new round."""
         all_cards = set(Deck().cards)
         self.global_in_play: Set[Card] = set(all_cards)
         self.num_players = num_players
@@ -31,12 +32,13 @@ class GameState:
         self.winning_bid = 0
 
     def register_deal(self, hands: List[Hand], skat: List[Card]) -> None:
-        # inform each player of their own hand
+        """Register the dealt hands and skat with the game state."""
         for i, hand in enumerate(hands):
             self.players[i].set_hand(hand)
         self.original_skat = skat
 
     def register_winning_bid(self, player_index: int, winning_bid: int) -> None:
+        """Register the winner of the bidding (Reizen) phase."""
         if player_index == -1:
             logging.info("No game will be played this round.")
             return
@@ -46,6 +48,7 @@ class GameState:
     def register_game_announcement(
         self, game: GameType, gedrueckte_karten: List[Card], hand: Hand
     ) -> None:
+        """Register the game type announcement and player's final hand."""
         logging.info(
             f"--- Player {self.spieler.player_index + 1} announces that they will play a {game} game. ---"
         )
@@ -60,23 +63,30 @@ class GameState:
         self.spieler.take_skat(self.original_skat, gedrueckte_karten, hand)
 
     def observe_play(self, player_index: int, card: Card) -> None:
-        # remove from card from global_in_play and inform all player views
+        """Notify all players that a card was played and remove it from cards in play."""
         self.get_player_view(player_index).play(card)
         self.global_in_play.discard(card)
         for pv in self.players:
             pv.observe_play(card)
 
     def add_points(self, player_index: int, points: int) -> None:
+        """Add points to a player's score."""
         self.players[player_index].add_points(points)
 
     def get_player_view(self, player_index: int) -> PlayerView:
+        """Get the PlayerView for a specific player."""
         return self.players[player_index]
 
     def get_next_player(self, current_player: PlayerView) -> PlayerView:
         next_index = (current_player.player_index + 1) % self.num_players
         return self.players[next_index]
 
-    def verify_valid_play(self, first_card: Card, played_card: Card, player_index: int):
+    def verify_valid_play(self, first_card: Card, played_card: Card, player_index: int) -> None:
+        """Verify that a card played is legal according to Skat rules.
+
+        Checks that the player followed suit if required (unless trump was led or player
+        has no cards of the lead suit).
+        """
         player_view = self.get_player_view(player_index)
         trumpf_angespielt = first_card.is_trump(self.game)
         playable_cards = get_valid_suit_cards(
@@ -93,7 +103,11 @@ class GameState:
     def evaluate_trick(
         self, first_card: Card, second_card: Card, third_card: Card
     ) -> None:
-        # Determine winner of the trick and assign points
+        """Evaluate a completed trick and award points to the winner.
+
+        Determines which card wins the trick based on game type, adds the points
+        from all three cards to the winner's score, and updates who will lead the next trick.
+        """
         trick_cards = [first_card, second_card, third_card]
         winning_card = determine_winning_card(self.game, trick_cards)
         winner_index = (
@@ -107,7 +121,20 @@ class GameState:
         self.kommt_raus = self.get_player_view(winner_index)
 
     def evaluate_game_result(self) -> tuple[int, int]:
-        # Evaluate if the declarer has won the game
+        """Evaluate the final game outcome and calculate the score change.
+
+        Determines if the declarer achieved their goal, applies Schneider/Schwarz bonuses,
+        calculates the final game value, and returns the score change based on bidding rules.
+
+        The score calculation follows these rules:
+        - If game is won and game_value >= winning_bid: declarer gains game_value points
+        - If game_value < winning_bid: declarer loses winning_bid * 2 points
+        - If game is lost: declarer loses game_value * 2 points
+
+        Returns:
+            tuple: (declarer_player_index, score_change) where score_change is positive if
+                   declarer wins and negative if they lose.
+        """
         declarer_points = self.spieler.score
         if (declarer_points >= 61) or (self.game == GameType.NULL):
             game_won = True

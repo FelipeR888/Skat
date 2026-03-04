@@ -1,5 +1,4 @@
 from typing import List
-
 from .enums import GameType
 
 
@@ -8,6 +7,7 @@ def get_suits() -> List[str]:
 
 
 def get_ranks(game: GameType = GameType.NOTYETSET) -> List[str]:
+    # in NULL games, the default card order is different, with the 10 being sorted into the numbers
     if game != GameType.NULL:
         return ["7", "8", "9", "J", "Q", "K", "10", "A"]
     else:
@@ -15,6 +15,11 @@ def get_ranks(game: GameType = GameType.NOTYETSET) -> List[str]:
 
 
 class Card:
+    """
+    Baseclass for a single card in the Skat game.
+    It has a suit and a rank, and provides methods to determine its properties based on the game type.
+    """
+
     SUITS = get_suits()
     RANKS = get_ranks()
 
@@ -48,12 +53,6 @@ class Card:
     def __repr__(self):
         return f"{self.rank} of {self.suit}"
 
-    def suit_index(self):
-        return get_suits().index(self.suit)
-
-    def rank_index(self, game: GameType = GameType.NOTYETSET):
-        return get_ranks(game).index(self.rank)
-
     def __eq__(self, other):
         if not isinstance(other, Card):
             return NotImplemented
@@ -62,7 +61,14 @@ class Card:
     def __hash__(self):
         return hash((self.suit, self.rank))
 
+    def suit_index(self):
+        return get_suits().index(self.suit)
+
+    def rank_index(self, game: GameType = GameType.NOTYETSET):
+        return get_ranks(game).index(self.rank)
+
     def is_trump(self, game: GameType) -> bool:
+        # determines if a card is a trump based on the game type
         if game != GameType.NULL:
             return self.rank == "J" or self.suit == game.value
         else:

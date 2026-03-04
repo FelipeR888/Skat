@@ -2,7 +2,7 @@ from .hand import Hand
 from .deck import Deck
 import logging
 from .state import GameState
-
+from .enums import REIZEN_VALUES
 
 class Game:
     def __init__(self, dealer: int = 0):
@@ -14,6 +14,9 @@ class Game:
         logging.info(f"Player {dealer + 1} has dealt.")
         self.state.register_deal(hands, skat)
 
+        self.bids = None
+
+
     def reizen(self, dealer: int) -> tuple[int, int]:
         """Perform the Reizen (bidding) phase.
 
@@ -24,43 +27,18 @@ class Game:
         Returns:
             (declarer_index, winning_bid): tuple of the winning player index and bid value.
         """
-        REIZEN_VALUES = [
-            18,
-            20,
-            22,
-            23,
-            24,
-            27,
-            30,
-            33,
-            35,
-            36,
-            40,
-            44,
-            46,
-            48,
-            50,
-            55,
-            59,
-            60,
-            72,
-            96,
-            120,
-            144,
-            168,
-            192,
-            216,
-            240,
-        ]
 
         _, bid_player_1 = self.get_player_hand(0).determine_reizwert()
         _, bid_player_2 = self.get_player_hand(1).determine_reizwert()
         _, bid_player_3 = self.get_player_hand(2).determine_reizwert()
         self.bids = [bid_player_1, bid_player_2, bid_player_3]
 
+        winner = -1
+        reizwert = 0
+
         if self.bids == [0, 0, 0]:
             logging.info("[Reizen] All players passed. No declarer.")
-            return -1, 0
+            return winner, reizwert
 
         bidder = (dealer + 2) % 3
         listener = (dealer + 1) % 3
@@ -92,8 +70,8 @@ class Game:
         return winner, reizwert
 
     def _reizen_one_value(self, bidder, listener, value):
-        # Simulate one reizen value between bidder and listener
-        # Return the winner (bidder or listener) or the value if bid accepted
+        """Simulate one reizen value between bidder and listener
+        Return the winner (bidder or listener) or the value if bid accepted"""
         if value > self.bids[bidder]:
             logging.info(
                 f"[Reizen] Player {bidder + 1} does not want to bid further and passes."
@@ -111,6 +89,7 @@ class Game:
                 return bidder
 
     def play(self):
+        """function to play a full game of Skat, including bidding and playing rounds"""
         winner, reizwert = self.reizen(self.state.dealer.player_index)
         if winner == -1:
             logging.info("All players passed. No declarer.")
@@ -135,6 +114,7 @@ class Game:
         return self.state.evaluate_game_result()
 
     def play_round(self):
+        """Simulate one round of play, where each player plays one card in turn."""
         view_first_player = self.state.kommt_raus
         view_second_player = self.state.get_next_player(view_first_player)
         view_third_player = self.state.get_next_player(view_second_player)
