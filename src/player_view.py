@@ -144,8 +144,11 @@ class PlayerView:
             )
             return highest_card
         elif "J" in [card.rank for card in trumps_in_hand] and (
-            Card(trump_suit, "A") in self.unknown_cards
-            or Card(trump_suit, "10") in self.unknown_cards
+            trump_suit
+            and (
+                Card(trump_suit, "A") in self.unknown_cards
+                or Card(trump_suit, "10") in self.unknown_cards
+            )
         ):
             logging.debug(
                 "I do not have the highest trump but i know there are high-point trumps out there, so i will play a jack"
@@ -253,7 +256,7 @@ class PlayerView:
         cards_in_current_trick: list[Card],
         highest_card: Card | None,
         muss_zugeben: bool,
-        trumpf_angespielt: bool,
+        trump_led: bool,
     ) -> Card:
         """Determine the optimal card to play as the Spieler (declarer) responding to a trick.
 
@@ -268,7 +271,7 @@ class PlayerView:
             cards_in_current_trick: Cards already played in this trick.
             highest_card: Highest card of led suit if player has it, else None.
             muss_zugeben: Whether the player must follow suit.
-            trumpf_angespielt: Whether trump was led to the trick.
+            trump_led: Whether trump was led to the trick.
 
         Returns:
             The optimal card for the Spieler to play.
@@ -277,7 +280,7 @@ class PlayerView:
         if highest_card:
             logging.debug("I have the highest card of the suit, i will play it.")
             return highest_card
-        elif not muss_zugeben and not trumpf_angespielt:
+        elif not muss_zugeben and not trump_led:
             if len(cards_in_current_trick) == 2:
                 points_played = (
                     Card.RANK_POINT_VALUE[cards_in_current_trick[0].rank]

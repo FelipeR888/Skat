@@ -224,6 +224,9 @@ class Hand:
             #  If this happens, the PLAYER needs to play (and maybe announce) Schneider / Schwarz spielen
             #  (or they could get rid of Jacks).
             #  Otherwise the game will be lost at the end.
+            raise NotImplementedError(
+                "Somehow the person who wanted to play has suddenly decided that they can't anymore."
+            )
         gedrueckte_karten = self._druecken(game)
 
         return game, gedrueckte_karten
