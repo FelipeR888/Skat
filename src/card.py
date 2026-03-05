@@ -42,7 +42,7 @@ class Card:
         "A": 11,
     }
 
-    def __init__(self, suit, rank):
+    def __init__(self, suit: str, rank: str):
         if suit not in get_suits():
             raise ValueError(f"Invalid suit: {suit}")
         if rank not in get_ranks():

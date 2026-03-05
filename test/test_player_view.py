@@ -24,7 +24,7 @@ class TestPlayerView(unittest.TestCase):
         self.pv.set_game_type(GameType.NULL)
 
         played = self.pv.get_playable_card_null(
-            self.pv.current_hand.cards, muss_zugeben=True
+            self.pv.current_hand.cards, match_color_forced=True
         )
         self.assertEqual(played, Card("Clubs", "7"))
 
@@ -41,7 +41,7 @@ class TestPlayerView(unittest.TestCase):
         self.pv.set_game_type(GameType.NULL)
 
         played = self.pv.get_playable_card_null(
-            self.pv.current_hand.cards, muss_zugeben=False
+            self.pv.current_hand.cards, match_color_forced=False
         )
         self.assertEqual(played, Card("Clubs", "K"))
 

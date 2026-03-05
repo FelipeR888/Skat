@@ -34,7 +34,7 @@ def get_trump_suit_from_game(game: GameType) -> str:
 
 def determine_multiplier(jacks: List[Card]) -> int:
     """With (mit) or without (ohne) the top n jacks, the multiplier is n+1,
-       depending on whether you have or lack more of the top jacks."""
+    depending on whether you have or lack more of the top jacks."""
     mit = 0
     ohne = 0
     for suit in Card.SUITS:

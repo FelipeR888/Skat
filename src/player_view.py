@@ -71,11 +71,7 @@ class PlayerView:
         self.unknown_cards.discard(card)
 
     def add_points(self, points: int) -> None:
-        """Add points to the player's score.
-
-        Args:
-            points: The number of points to add (typically from trick cards).
-        """
+        """Add points to the player's score."""
         self.score += points
 
     def get_playable_card_anspielen(self) -> Card:
@@ -85,12 +81,6 @@ class PlayerView:
         - NULL: Play the lowest card of longest suit
         - Regular games: Try to lead the highest card in non-trump suits,
           or lead a low trump to draw out higher trumps if Spieler
-
-        Returns:
-            The card to lead the trick.
-
-        Raises:
-            ValueError: If player has no cards in hand.
         """
         if not self.current_hand.cards:
             raise ValueError("No cards left in hand to play.")
@@ -133,19 +123,13 @@ class PlayerView:
             self.current_hand.cards, avoid_points=True
         )
 
-    def _anspiel_trumpf_ziehen(self, trump_suit) -> Card | None:
+    def _anspiel_trumpf_ziehen(self, trump_suit: str) -> Card | None:
         """Determine which trump to lead when drawing out opposing trumps.
 
         Strategy:
         - Lead highest trump if possessed
         - Lead a Jack if other high trumps (A or 10) are unknown
         - Lead a low trump otherwise
-
-        Args:
-            trump_suit: The suit that is trump in the current game.
-
-        Returns:
-            A trump card to lead, or None if no trumps in hand.
         """
         trumps_in_hand = [
             card for card in self.current_hand.cards if card.is_trump(self.game_type)
@@ -176,17 +160,17 @@ class PlayerView:
             )
 
     def get_playable_card_null(
-        self, playable_cards: list[Card], muss_zugeben: bool = True
+        self, playable_cards: list[Card], match_color_forced: bool = True
     ) -> Card:
         """Return the optimal card to play in a null game where avoiding tricks is the goal.
 
         In null games:
-        - If must play a suit (muss_zugeben=True): play the lowest card of longest suit
-        - If can play any card (muss_zugeben=False): play the highest card of shortest suit
+        - If must play a suit (match_color_forced=True): play the lowest card of longest suit
+        - If can play any card (match_color_forced=False): play the highest card of shortest suit
 
         Args:
             playable_cards: List of cards that can be legally played.
-            muss_zugeben: Whether the player must follow suit (default True).
+            match_color_forced: Whether the player must follow suit (default True).
 
         Returns:
             The optimal card to play in null game.
@@ -199,7 +183,7 @@ class PlayerView:
 
         possible_suits = (c.suit for c in playable_cards)
 
-        if muss_zugeben:
+        if match_color_forced:
             # play lowest card of longest suit
             longest_suit = max(possible_suits, key=lambda s: suit_counts.get(s, 0))
             suit_cards = [card for card in playable_cards if card.suit == longest_suit]
@@ -213,7 +197,7 @@ class PlayerView:
     def get_playable_card_zugeben(
         self,
         first_card: Card,
-        second_card: Card = None,
+        second_card: Card | None = None,
         spieler_was_first: bool = False,
     ) -> Card:
         """Return the optimal card to play as the second or third player in a trick.
@@ -221,14 +205,6 @@ class PlayerView:
         Evaluates the current trick state and uses different strategies depending on
         whether the player is the Spieler (declarer) or an opponent, and whether
         following suit is required.
-
-        Args:
-            first_card: The card led to the trick.
-            second_card: The second card played (if this is the third player), defaults to None.
-            spieler_was_first: Whether the Spieler led the trick, defaults to False.
-
-        Returns:
-            The optimal card to play in response to the trick.
         """
         cards_in_current_trick = (
             [first_card, second_card] if second_card else [first_card]
@@ -415,13 +391,6 @@ class PlayerView:
 
         Uses the Hand's quantify_usefulness_of_card method to determine which card
         provides the least value to keep in hand (either lowest point value or lowest utility).
-
-        Args:
-            playable_cards: List of cards that can be legally played.
-            avoid_points: If True, prioritize playing high-point cards; if False, prioritize keeping them.
-
-        Returns:
-            The card with the lowest usefulness value.
         """
         return min(
             playable_cards,
@@ -431,14 +400,7 @@ class PlayerView:
         )
 
     def _higher_card_unknown(self, first_card: Card) -> bool:
-        """Check if there's any unknown card that could beat the given card.
-
-        Args:
-            first_card: The card to check against.
-
-        Returns:
-            True if any unknown card would win against first_card, False otherwise.
-        """
+        """Check if there's any unknown card that could beat the given card."""
         for card in self.unknown_cards:
             if determine_winning_card(self.game_type, [first_card, card]) != first_card:
                 return True
@@ -454,14 +416,6 @@ class PlayerView:
 
         Checks against both cards currently in the trick and unknown cards to verify
         if a specific card is guaranteed to win the trick.
-
-        Args:
-            suit: The suit to check (e.g., 'Clubs', 'Hearts').
-            is_trump: Whether the suit is trump (affects card ranking).
-            cards_in_current_trick: Cards already played in this trick, defaults to None.
-
-        Returns:
-            The highest card of the suit if available and it would win, None otherwise.
         """
         cards = get_valid_suit_cards(
             self.current_hand.cards, suit, is_trump, self.game_type
@@ -498,13 +452,6 @@ class PlayerView:
         Evaluates which cards can win the trick and selects the best one among them
         (using least valuable to minimize waste). If no card can win, plays the
         least valuable card available.
-
-        Args:
-            playable_cards: List of cards that can be legally played.
-            cards_in_current_trick: Cards already played in this trick.
-
-        Returns:
-            The best card to play to win the trick, or the least valuable if winning is impossible.
         """
         winning_cards = []
         for card in playable_cards:

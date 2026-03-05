@@ -81,7 +81,9 @@ class GameState:
         next_index = (current_player.player_index + 1) % self.num_players
         return self.players[next_index]
 
-    def verify_valid_play(self, first_card: Card, played_card: Card, player_index: int) -> None:
+    def verify_valid_play(
+        self, first_card: Card, played_card: Card, player_index: int
+    ) -> None:
         """Verify that a card played is legal according to Skat rules.
 
         Checks that the player followed suit if required (unless trump was led or player

@@ -15,7 +15,9 @@ class Deck:
 
         random.shuffle(self.cards)
 
-    def deal(self, num_players=3, cards_per_player=10, skat_size=2):
+    def deal(
+        self, num_players: int = 3, cards_per_player: int = 10, skat_size: int = 2
+    ):
         """Deals 10 Cards to each of the 3 players and 2 cards to the Skat."""
         if num_players * cards_per_player + skat_size != len(self.cards):
             raise ValueError("Incorrect deal configuration for Skat deck.")

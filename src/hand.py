@@ -68,7 +68,7 @@ class Hand:
                 count += 1
         return count
 
-    def _evaluate_null_danger(self, suit) -> bool:
+    def _evaluate_null_danger(self, suit: str) -> bool:
         """
         This function evaluates whether a given suit is dangerous for a Null game.
         It returns True if the suit is considered dangerous, and False otherwise.
@@ -92,7 +92,9 @@ class Hand:
             return False
         return True
 
-    def _evaluate_suit_game(self, suit, jacks, aces, nr_farben_frei) -> int:
+    def _evaluate_suit_game(
+        self, suit: str, jacks: List[Card], aces: List[Card], nr_farben_frei: int
+    ) -> int:
         """
         this evaluates a game where the given suit is trump, quantifying the strength of the hand for this game type.
         the heuristic applied is based on the following considerations:
@@ -111,7 +113,9 @@ class Hand:
         logging.debug(f"Determined strength of Hand for suit game {suit}: {value}")
         return value
 
-    def _evaluate_grand(self, jacks, aces, nr_farben_frei) -> int:
+    def _evaluate_grand(
+        self, jacks: List[Card], aces: List[Card], nr_farben_frei: int
+    ) -> int:
         """
         this evaluates a Grand game, quantifying the strength of the hand for this game type.
         Jacks --> very good, aces --> pretty good, farben frei --> good,

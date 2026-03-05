@@ -4,6 +4,7 @@ import logging
 from .state import GameState
 from .enums import REIZEN_VALUES
 
+
 class Game:
     def __init__(self, dealer: int = 0):
         self.deck = Deck()
@@ -15,7 +16,6 @@ class Game:
         self.state.register_deal(hands, skat)
 
         self.bids = None
-
 
     def reizen(self, dealer: int) -> tuple[int, int]:
         """Perform the Reizen (bidding) phase.
@@ -69,7 +69,7 @@ class Game:
         )
         return winner, reizwert
 
-    def _reizen_one_value(self, bidder, listener, value):
+    def _reizen_one_value(self, bidder: int, listener: int, value: int):
         """Simulate one reizen value between bidder and listener
         Return the winner (bidder or listener) or the value if bid accepted"""
         if value > self.bids[bidder]:
