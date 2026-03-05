@@ -10,7 +10,7 @@ def get_valid_suit_cards(
     is_trump: bool = False,
     game: GameType = GameType.NOTYETSET,
 ) -> List[Card]:
-    """Returns a list of cards from the given suit."""
+    """Return valid cards of a suit that can be played given the game rules."""
     valid_cards = []
     if suit:
         valid_cards += [
@@ -33,7 +33,8 @@ def get_trump_suit_from_game(game: GameType) -> str:
 
 
 def determine_multiplier(jacks: List[Card]) -> int:
-    # mit / ohne n, spiel n + 1
+    """With (mit) or without (ohne) the top n jacks, the multiplier is n+1,
+    depending on whether you have or lack more of the top jacks."""
     mit = 0
     ohne = 0
     for suit in Card.SUITS:
@@ -52,6 +53,14 @@ def determine_multiplier(jacks: List[Card]) -> int:
 
 
 def determine_winning_card(game: GameType, trick_cards: List[Card]) -> Card:
+    """Determine which card wins a trick according to Skat rules.
+
+    Skat trick rules:
+    1. Trump cards always beat non-trump cards
+    2. Among trumps: Jacks are highest (in order Club > Spade > Heart > Diamond)
+    3. Among non-trump cards: higher rank of the led suit wins
+    4. Cards of a different suit than led (non-trump) cannot win
+    """
     winning_card = trick_cards[0]
     for card in trick_cards[1:]:
         if card.is_trump(game):

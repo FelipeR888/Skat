@@ -5,6 +5,7 @@ from src.deck import Deck
 from src.hand import Hand
 from src.enums import GameType
 
+
 class TestGameState(unittest.TestCase):
     def test_register_deal_and_views(self):
         deck = Deck()
@@ -22,7 +23,7 @@ class TestGameState(unittest.TestCase):
             self.assertIsNotNone(pv.current_hand)
             hand_cards = set(hand.cards)
             # known_cards should include the player's own cards
-            self.assertTrue(hand_cards.issubset(set(Deck().cards)-pv.unknown_cards))
+            self.assertTrue(hand_cards.issubset(set(Deck().cards) - pv.unknown_cards))
 
     def test_observe_play_updates_global_and_views(self):
         deck = Deck()
@@ -40,7 +41,7 @@ class TestGameState(unittest.TestCase):
         # all player views should have observed and removed it from known_in_play
         for i in range(3):
             pv = gs.get_player_view(i)
-            self.assertIn(card, set(Deck().cards)-pv.unknown_cards)
+            self.assertIn(card, set(Deck().cards) - pv.unknown_cards)
             self.assertNotIn(card, pv.unknown_cards)
 
     def test_register_game_announcement_adds_points_and_skat_known(self):
@@ -63,8 +64,10 @@ class TestGameState(unittest.TestCase):
 
         # points added equal to sum of rank point values of gedrueckte cards
         expected_points = sum(Card.RANK_POINT_VALUE[c.rank] for c in gedrueckte)
-        self.assertEqual(gs.get_player_view(winner).score, before_score + expected_points)
+        self.assertEqual(
+            gs.get_player_view(winner).score, before_score + expected_points
+        )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
